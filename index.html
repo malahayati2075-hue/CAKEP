@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan Digital - Gala-w v4.6</title>
+    <title>Laporan Digital - Gala-w v5.0</title>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Pacifico&family=Righteous&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -14,7 +15,7 @@
             --primary-light: #14b8a6;
             --secondary: #0284c7;
             --accent: #f43f5e;
-            --bg-gradient: linear-gradient(135deg, #ccfbf1 0%, #f0fdfa 45%, #ecfeff 100%);
+            --bg-gradient: linear-gradient(135deg, #fffdd0 0%, #f5f5dc 45%, #e6e0c9 100%);
             --card-bg: rgba(255, 255, 255, 0.9);
             --text-main: #0f172a;
             --text-muted: #64748b;
@@ -35,8 +36,8 @@
         body { margin: 0; padding: 0; background: var(--bg-gradient); min-height: 100vh; color: var(--text-main); padding-bottom: 30px; }
         .app-container { display: flex; max-width: 1200px; margin: 20px auto; background: var(--card-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); min-height: 95vh; box-shadow: 12px 12px 40px rgba(0,0,0,0.08), -6px -6px 15px rgba(255,255,255,0.9); border-radius: 24px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.6); }
 
-        .pc-sidebar { width: 250px; flex-shrink: 0; background: #0d9488; display: flex; flex-direction: column; padding: 25px 15px; color: #fff; }
-        .sidebar-brand { text-align: center; font-size: 1.2rem; font-weight: 800; margin-bottom: 25px; color: #fff; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        .pc-sidebar { width: 250px; flex-shrink: 0; background: #0d9488; display: flex; flex-direction: column; padding: 25px 15px; color: #fff; z-index: 15; }
+        .sidebar-brand { text-align: center; font-size: 1.6rem; font-weight: 800; margin-bottom: 25px; color: #fff; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.2); font-family: 'Pacifico', cursive; }
         .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
         .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: 12px; border: none; background: transparent; font-weight: 600; color: rgba(255, 255, 255, 0.85); cursor: pointer; text-align: left; transition: all 0.2s; width: 100%; font-family: inherit; font-size: 0.9rem; }
         .nav-item i { width: 20px; text-align: center; font-size: 1rem; }
@@ -44,23 +45,137 @@
         .nav-item.active { background: #ffffff; color: #0d9488; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
         .sidebar-footer { margin-top: auto; padding: 10px; text-align: center; font-size: 0.7rem; font-weight: 600; color: rgba(255, 255, 255, 0.6); border-top: 1px solid rgba(255,255,255,0.2); }
 
-        .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-color); gap: 10px; position: sticky; top: 0; z-index: 10; }
-        .top-left-group { display: flex; align-items: center; gap: 10px; }
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-color); gap: 10px; position: sticky; top: 0; z-index: 10; min-height: 60px; }
+        
+        .top-left-group { display: flex; align-items: center; gap: 10px; z-index: 12; }
         .hamburger { display: none; width: 36px; height: 36px; flex: none; border: 1px solid var(--border-color); background: #fff; color: var(--text-main); border-radius: 10px; font-size: 1rem; cursor: pointer; align-items: center; justify-content: center; }
         .hamburger:active { background: #f1f5f9; }
         .realtime-clock { text-align: left; }
         .realtime-clock .time { font-size: 1.1rem; font-weight: 800; letter-spacing: 1px; color: var(--sore-deep); }
         .realtime-clock .date { font-size: 0.7rem; opacity: 0.9; color: var(--text-muted); }
-        .prayer-times { text-align: right; font-size: 0.65rem; line-height: 1.4; background: rgba(255,255,255,0.8); padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border-color); max-width: 180px; color: var(--text-main); }
+        .realtime-clock .hijri-date { font-size: 0.7rem; font-weight: 700; color: #2d6a4f; cursor: pointer; margin-top: 2px; text-decoration: underline dotted; display: inline-block; }
+        .realtime-clock .hijri-date:hover { opacity: 0.8; }
+        
+        .prayer-times { text-align: right; font-size: 0.65rem; line-height: 1.4; background: rgba(255,255,255,0.8); padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border-color); max-width: 180px; color: var(--text-main); z-index: 12; }
         .prayer-times .loc { font-weight: 700; color: var(--sore-deep); margin-bottom: 2px; display: block; border-bottom: 1px solid var(--border-color); padding-bottom: 2px; }
         .prayer-times span { font-weight: 700; color: var(--sore-1); }
 
-        .sheet-header-data { padding: 6px 12px; background: #f8fafc; text-align: center; font-size: 0.65rem; line-height: 1.4; color: var(--text-muted); border-bottom: 1px solid var(--border-color); overflow-x: auto; white-space: nowrap; }
+        /* CSS WINAMP MODERN SUPER PLAYER */
+        .winamp-container {
+            background: linear-gradient(145deg, #1c2e2a, #2a3a36);
+            border: 1px solid #3a4a44;
+            border-radius: 16px;
+            padding: 20px;
+            color: #a0ffa0;
+            font-family: 'Courier New', monospace;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 500px;
+            margin: 0 auto;
+            text-align: left;
+            position: relative;
+        }
+        .wa-screen {
+            background: #0a0e0c;
+            border: 1px solid #2a3331;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+        .wa-text { color: #69ffb0; font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; text-shadow: 0 0 5px rgba(105,255,176,0.5); }
+        .wa-eq { display: flex; gap: 4px; align-items: flex-end; height: 24px; }
+        .wa-eq span { width: 4px; background: #69ffb0; height: 6px; border-radius: 2px; }
+        .wa-eq.playing span { animation: eq 0.5s infinite ease-in-out; }
+        .wa-eq span:nth-child(1) { animation-delay: 0.1s; }
+        .wa-eq span:nth-child(2) { animation-delay: 0.3s; }
+        .wa-eq span:nth-child(3) { animation-delay: 0.2s; }
+        .wa-eq span:nth-child(4) { animation-delay: 0.4s; }
+        .wa-eq span:nth-child(5) { animation-delay: 0.15s; }
+        @keyframes eq {
+            0% { height: 4px; }
+            50% { height: 20px; }
+            100% { height: 10px; }
+        }
+        .wa-controls { 
+            display: flex; 
+            gap: 8px; 
+            justify-content: center; 
+            align-items: center; 
+            flex-wrap: wrap; 
+            margin-bottom: 15px; 
+        }
+        .wa-btn {
+            background: #2a3a36; border: 1px solid #3a4a44; color: #a0ffa0; border-radius: 8px;
+            cursor: pointer; height: 36px; min-width: 36px; width: auto; padding: 0 10px; font-size: 0.8rem;
+            display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+        .wa-btn:hover { background: #3a4a44; color: #fff; border-color: #69ffb0; transform: translateY(-2px); }
+        .wa-btn:active { transform: translateY(0px); }
+        .wa-btn-add { font-size: 0.7rem; gap: 6px; cursor: pointer; }
+        
+        .wa-playlist-container {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .wa-playlist-container select {
+            width: 100%;
+            background: #0a0e0c;
+            color: #69ffb0;
+            border: 1px solid #2a3331;
+            border-radius: 6px;
+            padding: 8px;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+        }
+
+        .wa-sliders {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px; padding-top: 15px; border-top: 1px solid #3a4a44;
+        }
+        
+        .wa-eq-sliders {
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 15px; padding-top: 15px; margin-top: 15px; border-top: 1px solid #3a4a44;
+        }
+        .wa-eq-sliders.wa-eq-show {
+            display: grid;
+        }
+
+        .wa-slider-group {}
+        .wa-slider-label { color: #889080; font-size: 0.65rem; margin-bottom: 6px; display: flex; justify-content: space-between; text-transform: uppercase; letter-spacing: 1px; }
+        .wa-slider-label span { color: #69ffb0; font-weight: bold; }
+
+        input[type="range"] {
+            -webkit-appearance: none; width: 100%; height: 6px; background: #0a0e0c; border-radius: 3px; outline: none; border: 1px solid #2a3331;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 14px; height: 14px; background: #69ffb0; border-radius: 50%; cursor: pointer; box-shadow: 0 0 5px rgba(105,255,176,0.5);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 14px; height: 14px; background: #69ffb0; border-radius: 50%; cursor: pointer; border: none;
+        }
+
+        .yt-small-screen {
+            margin: 20px auto 0; width: 100%; max-width: 300px; aspect-ratio: 16/9;
+            border: 1px solid #3a4a44; border-radius: 8px; overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        }
+        @media (max-width: 768px) {
+            .wa-sliders { grid-template-columns: 1fr; }
+        }
+
+        .sheet-header-data { padding: 6px 12px; background: #f8fafc; text-align: center; font-size: 0.65rem; line-height: 1.4; color: var(--text-muted); border-bottom: 1px solid var(--border-color); overflow-x: auto; white-space: nowrap; position: relative; z-index: 5; }
         .sheet-header-data span { display: inline-block; margin: 0 6px; font-weight: 600; }
         .sheet-header-data b { color: var(--sore-deep); margin-left: 3px; }
 
-        .page-container { padding: 25px; flex: 1; }
+        .page-container { padding: 25px; flex: 1; position: relative; z-index: 5; }
         .page { display: none; animation: fadeIn 0.4s ease; }
         .page.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -72,6 +187,18 @@
         .main-title-3d { background: var(--sunset-grad); border-radius: 16px; padding: 15px 18px; box-shadow: 8px 8px 16px rgba(13, 148, 136, 0.2), -4px -4px 8px rgba(255,255,255,0.8), inset 0 2px 4px rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.4); position: relative; overflow: hidden; margin-top: 5px; display: flex; align-items: center; gap: 15px; }
         .main-title-3d .icon-box { background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.4); color: #fff; box-shadow: none; }
         .main-title-3d h2 { color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.6); font-size: 1.15rem; font-weight: 900; letter-spacing: 0.5px; margin: 0; }
+
+        .search-poster {
+            background: linear-gradient(135deg, #0d9488 0%, #14b8a6 40%, #0891b2 100%);
+            border-radius: 24px; padding: 40px 30px; color: white; text-align: center; position: relative; overflow: hidden;
+            box-shadow: 0 15px 30px rgba(13, 148, 136, 0.35), inset 0 2px 4px rgba(255,255,255,0.3); margin-bottom: 25px; border: 1px solid rgba(255,255,255,0.2);
+        }
+        .search-poster::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 60%); transform: rotate(30deg); pointer-events: none; }
+        .search-poster h1 { font-size: 2.2rem; font-weight: 900; margin: 0; text-shadow: 2px 2px 8px rgba(0,0,0,0.3); position: relative; display: inline-block; letter-spacing: 1px; }
+        .search-poster p { font-size: 1rem; opacity: 0.95; margin-top: 12px; position: relative; font-weight: 500; }
+        .search-poster .poster-icons { margin-top: 25px; display: flex; justify-content: center; gap: 15px; position: relative; flex-wrap: wrap; }
+        .search-poster .poster-icon-item { background: rgba(255,255,255,0.2); backdrop-filter: blur(4px); padding: 10px 18px; border-radius: 50px; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; border: 1px solid rgba(255,255,255,0.3); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        @media (max-width: 480px) { .search-poster { padding: 30px 20px; } .search-poster h1 { font-size: 1.6rem; } .search-poster .poster-icons { flex-direction: column; gap: 10px; } }
 
         label { display: block; font-weight: 600; margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
         input[type="text"], input[type="date"], input[type="number"], input[type="url"], textarea, select { width: 100%; padding: 10px; border: 1.5px solid rgba(226, 232, 240, 0.8); border-radius: 10px; font-size: 0.85rem; background: rgba(248, 250, 252, 0.8); transition: all 0.2s ease-in-out; font-family: inherit; color: var(--text-main); box-shadow: inset 2px 2px 4px rgba(0,0,0,0.03), inset -2px -2px 4px rgba(255,255,255,0.5); }
@@ -160,25 +287,16 @@
         .monitoring-table th:nth-child(9), .monitoring-table td:nth-child(9) { width: 30px; } 
         .monitoring-table th:nth-child(12), .monitoring-table td:nth-child(12) { width: 45px; } 
         .monitoring-table th:nth-child(13), .monitoring-table td:nth-child(13) { width: 45px; } 
-        .monitoring-table th:nth-child(19), .monitoring-table td:nth-child(19) { width: 180px; } 
+        .monitoring-table th:nth-child(19), .monitoring-table td:nth-child(19) { width: 60px; } 
+        .monitoring-table th:nth-child(20), .monitoring-table td:nth-child(20) { width: 300px; } 
         
-        /* === FREEZE Bed & Nama COLUMNS === */
-        .monitoring-table th:nth-child(1),
-        .monitoring-table td:nth-child(1) {
-            position: sticky; left: 0; z-index: 6;
-        }
+        .monitoring-table th:nth-child(1), .monitoring-table td:nth-child(1) { position: sticky; left: 0; z-index: 6; }
         .monitoring-table th:nth-child(1) { z-index: 7; }
         .monitoring-table td:nth-child(1) { background: rgba(255, 255, 255, 0.97); }
 
-        .monitoring-table th:nth-child(2),
-        .monitoring-table td:nth-child(2) {
-            position: sticky; left: 40px; z-index: 6;
-        }
+        .monitoring-table th:nth-child(2), .monitoring-table td:nth-child(2) { position: sticky; left: 40px; z-index: 6; }
         .monitoring-table th:nth-child(2) { z-index: 7; }
-        .monitoring-table td:nth-child(2) {
-            background: rgba(255, 255, 255, 0.97);
-            box-shadow: 4px 0 6px -3px rgba(0,0,0,0.15);
-        }
+        .monitoring-table td:nth-child(2) { background: rgba(255, 255, 255, 0.97); box-shadow: 4px 0 6px -3px rgba(0,0,0,0.15); }
         
         .row-del { border: none; background: transparent; color: var(--accent); cursor: pointer; font-size: 0.85rem; padding: 2px 4px; }
 
@@ -237,7 +355,7 @@
         .mobile-sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 250px; max-width: 80vw; background: #0d9488; z-index: 200; display: none; flex-direction: column; transform: translateX(-105%); transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 8px 0 20px rgba(0,0,0,0.15); }
         .mobile-sidebar.open { transform: translateX(0); }
         .sidebar-top { display: flex; justify-content: space-between; align-items: center; padding: 15px 12px; background: #0f766e; color: #fff; }
-        .sidebar-brand { font-weight: 800; font-size: 0.85rem; letter-spacing: 0.5px; }
+        .sidebar-top .sidebar-brand { font-size: 1.2rem; margin: 0; padding: 0; border: none; }
         .sidebar-close { background: rgba(255,255,255,0.2); border: none; color: #fff; width: 28px; height: 28px; border-radius: 6px; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
         .sidebar-menu { flex: 1; overflow-y: auto; padding: 8px 6px; display: flex; flex-direction: column; gap: 2px; }
         .side-item { display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: 12px; background: transparent; border: none; font-weight: 600; color: rgba(255, 255, 255, 0.85); cursor: pointer; font-size: 0.9rem; font-family: inherit; text-align: left; transition: all 0.15s; }
@@ -282,8 +400,9 @@
         <option value="CVC TUNNEL/SEMIPERMANEN">
     </datalist>
     <datalist id="transfusiList">
-        <option value="Ada">
-        <option value="Tidak">
+        <option value="Trans">
+        <option value="HB">
+        <option value="HB, Trans">
     </datalist>
 
     <aside class="pc-sidebar">
@@ -296,7 +415,14 @@
             <button class="nav-item" data-tab="4" onclick="switchTab(4)"><i class="fa-solid fa-calendar-days"></i> Jadwal</button>
             <button class="nav-item" data-tab="5" onclick="switchTab(5)"><i class="fa-solid fa-thumbtack"></i> Quick Access</button>
         </nav>
-        <div class="sidebar-footer">Gala-w versi 4.6</div>
+        
+        <div style="margin-top: 20px; text-align: center;">
+            <a href="https://zennezlab.github.io/Travelling-Medik/" target="_blank" title="Surat Travelling Medik">
+                <img src="tm.png" alt="Surat Travelling Medik" style="height: 300px; width: 200px; object-fit: contain; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.2);">
+            </a>
+        </div>
+
+        <div class="sidebar-footer">Gala-w versi 5.0</div>
     </aside>
 
     <div class="main-wrapper">
@@ -306,8 +432,10 @@
                 <div class="realtime-clock">
                     <div class="time" id="clockTime">00:00:00</div>
                     <div class="date" id="clockDate">Hari, Tanggal</div>
+                    <div class="hijri-date" id="clockHijri" onclick="adjustHijri()" title="Klik untuk menyesuaikan tanggal Hijriyah">Hijriyah: -</div>
                 </div>
             </div>
+
             <div class="prayer-times" id="prayerTimes">
                 <span class="loc">📍 Memuat...</span>
                 Jadwal Sholat
@@ -326,12 +454,88 @@
                 <div class="home-content">
                     <h1 class="home-title">Selamat Datang di Laporan Digital</h1>
                     
+                    <div class="home-card" style="text-align: center;">
+                        <h3><i class="fa-solid fa-music"></i> Playlist Musik</h3>
+                        <p style="margin-bottom: 15px; font-size: 0.85rem;">Putar playlist YouTube, tambahkan file MP3/MP4 lokal, atau masukkan link dari internet.</p>
+                        
+                        <div class="winamp-container">
+                            <div class="wa-screen">
+                                <div class="wa-text" id="waTitle">🎵 Loading Playlist...</div>
+                                <div class="wa-eq" id="waEq">
+                                    <span></span><span></span><span></span><span></span><span></span>
+                                </div>
+                            </div>
+                            
+                            <div class="wa-controls">
+                                <button class="wa-btn" onclick="prevTrack()" title="Previous"><i class="fa-solid fa-backward-step"></i></button>
+                                <button class="wa-btn" onclick="playTrack()" title="Play"><i class="fa-solid fa-play"></i></button>
+                                <button class="wa-btn" onclick="pauseTrack()" title="Pause"><i class="fa-solid fa-pause"></i></button>
+                                <button class="wa-btn" onclick="stopTrack()" title="Stop"><i class="fa-solid fa-stop"></i></button>
+                                <button class="wa-btn" onclick="nextTrack()" title="Next"><i class="fa-solid fa-forward-step"></i></button>
+                                <button class="wa-btn" onclick="toggleEQ()" title="Equalizer"><i class="fa-solid fa-sliders"></i></button>
+                            </div>
+
+                            <div class="wa-controls" style="margin-bottom: 15px;">
+                                <label class="wa-btn wa-btn-add" title="Add Local MP3/MP4" style="cursor: pointer;">
+                                    <i class="fa-solid fa-folder-plus"></i> Add Local
+                                    <input type="file" id="localFileInput" accept="audio/mp3,audio/*,video/mp4,video/*" multiple style="display: none;" onchange="addLocalFiles(event)">
+                                </label>
+                                <button class="wa-btn wa-btn-add" onclick="addUrlTrack()" title="Add from Internet (YouTube/MP3 Link)" style="cursor: pointer;">
+                                    <i class="fa-solid fa-globe"></i> Add URL
+                                </button>
+                            </div>
+
+                            <div class="wa-playlist-container" style="margin-bottom: 15px;">
+                                <select id="playlistDropdown" onchange="jumpToTrack(this.value)"></select>
+                            </div>
+
+                            <div class="wa-sliders">
+                                <div class="wa-slider-group">
+                                    <div class="wa-slider-label">Volume <span id="volLabel">80%</span></div>
+                                    <input type="range" id="volumeSlider" min="0" max="100" value="80" oninput="setVolume(this.value)">
+                                </div>
+                                <div class="wa-slider-group">
+                                    <div class="wa-slider-label">Stereo <span id="balLabel">C</span></div>
+                                    <input type="range" id="balanceSlider" min="-50" max="50" value="0" oninput="setBalance(this.value)">
+                                </div>
+                            </div>
+
+                            <div class="wa-eq-sliders" id="eqContainer">
+                                <div class="wa-slider-group">
+                                    <div class="wa-slider-label">EQ 1 (Bass) <span id="eq1l">0</span></div>
+                                    <input type="range" id="eq1" min="-12" max="12" value="0" oninput="setEQ(1, this.value)">
+                                </div>
+                                <div class="wa-slider-group">
+                                    <div class="wa-slider-label">EQ 2 (Mid-Low) <span id="eq2l">0</span></div>
+                                    <input type="range" id="eq2" min="-12" max="12" value="0" oninput="setEQ(2, this.value)">
+                                </div>
+                                <div class="wa-slider-group">
+                                    <div class="wa-slider-label">EQ 3 (Mid) <span id="eq3l">0</span></div>
+                                    <input type="range" id="eq3" min="-12" max="12" value="0" oninput="setEQ(3, this.value)">
+                                </div>
+                                <div class="wa-slider-group">
+                                    <div class="wa-slider-label">EQ 4 (Mid-High) <span id="eq4l">0</span></div>
+                                    <input type="range" id="eq4" min="-12" max="12" value="0" oninput="setEQ(4, this.value)">
+                                </div>
+                                <div class="wa-slider-group">
+                                    <div class="wa-slider-label">EQ 5 (Treble) <span id="eq5l">0</span></div>
+                                    <input type="range" id="eq5" min="-12" max="12" value="0" oninput="setEQ(5, this.value)">
+                                </div>
+                            </div>
+                            
+                            <div class="yt-small-screen">
+                                <div id="ytVisiblePlayer" style="width: 100%; height: 100%;"></div>
+                                <audio id="localAudioPlayer" style="display:none;" crossorigin="anonymous"></audio>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="home-card">
                         <h3><i class="fa-solid fa-circle-info"></i> Tentang Aplikasi</h3>
                         <p>
                             Aplikasi <b>Laporan Digital Hemodialisis</b> adalah sistem pelaporan elektronik yang dirancang khusus untuk mempermudah dokumentasi harian tindakan hemodialisis. Dibangun dengan antarmuka yang ringan dan kompatibel di berbagai perangkat (HP maupun PC).
                             <br><br>
-                            <span class="version-tag">Gala-w versi 4.6</span>
+                            <span class="version-tag">Gala-w versi 5.0</span>
                         </p>
                     </div>
 
@@ -342,7 +546,7 @@
 
                     <div class="home-card">
                         <h3><i class="fa-solid fa-heart"></i> Manfaat untuk Perawat</h3>
-                        <p>Memudahkan perawat pelaksana maupun KATIM dalam menginput data 21 kolom monitoring (Pre, Intra, Post HD). Data statik pasien (JK, TB, BB, Gol Darah, Akses, Dialyzer, QB, QD) akan <b>terisi otomatis</b> dari database. Kt/V juga terhitung otomatis. Laporan dapat langsung dikirim via WhatsApp atau disimpan menjadi PDF/Word tanpa perlu mengetik manual di pesan teks.</p>
+                        <p>Memudahkan perawat pelaksana maupun KATIM dalam menginput data 21 kolom monitoring (Pre, Intra, Post HD). Data statik pasien (JK, TB, BB, Gol Darah, Akses, Dialyzer, QB, QD) akan <b>terisi otomatis</b> dari database. Laporan dapat langsung dikirim via WhatsApp atau disimpan menjadi PDF/Word tanpa perlu mengetik manual di pesan teks.</p>
                     </div>
 
                     <div class="home-card">
@@ -370,7 +574,7 @@
 
                 <div class="grid-2" style="margin-top: 20px;">
                     <div>
-                        <label>Peran / Jabatan *</label>
+                        <label>Jabatan *</label>
                         <select id="roleSelect" onchange="applyRoleRules()">
                             <option value="KATIM">KATIM (Ketua Tim)</option>
                             <option value="PERAWAT">Perawat Pelaksana</option>
@@ -381,13 +585,15 @@
                 <div class="grid-2" style="margin-top: 10px;">
                     <div id="shiftField">
                         <label>Shift</label>
-                        <select id="shift1">
+                        <select id="shift1" onchange="handleShiftChange()">
                             <option value="1">Shift 1</option>
                             <option value="2">Shift 2</option>
                             <option value="3">Shift 3</option>
+                            <option value="4">Shift 4</option>
+                            <option value="Cito">Cito</option>
                         </select>
                     </div>
-                    <div>
+                    <div id="timField">
                         <label>Tim</label>
                         <select id="tim1">
                             <option value="1">Tim 1</option>
@@ -441,36 +647,21 @@
                         <h2>Monitoring</h2>
                     </div>
                     <p style="font-size:0.72rem; color:var(--text-muted); margin:0 0 8px;">
-                        <i class="fa-solid fa-circle-info"></i> Ketik/pilih <b>Nama Pasien</b> → kolom <b>JK, Gol Darah, TB, BB, Akses, Dialyzer, QB, QD, Kt/V</b> terisi otomatis dari database. Jika pasien tidak ada, data bisa diketik manual.
+                        <i class="fa-solid fa-circle-info"></i> Ketik/pilih <b>Nama Pasien</b> → kolom <b>JK, Gol Darah, TB, BB, Akses, Dialyzer, QB, QD</b> terisi otomatis dari database. Jika pasien tidak ada, data bisa diketik manual.
                     </p>
-                    <div style="display:flex; gap:10px; margin-bottom:10px; flex-wrap: wrap;">
-                        <button class="btn-add" onclick="addMonitorRow()" style="margin:0; width:auto; flex:1;"><i class="fa-solid fa-circle-plus"></i> Tambah Baris Monitoring</button>
-                        <button class="btn-add" onclick="recallMonitoring()" style="margin:0; width:auto; flex:1; border-color: #7e22ce; color: #7e22ce;"><i class="fa-solid fa-rotate-left"></i> Recall Data (Tanggal/Shift/Tim)</button>
-                    </div>
+                    <button class="btn-add" onclick="addMonitorRow()" style="margin-bottom:10px;"><i class="fa-solid fa-circle-plus"></i> Tambah Baris Monitoring</button>
                     
-                    <div style="display:flex; gap:15px; margin-bottom:10px; align-items:center; flex-wrap:wrap; background:rgba(13,148,136,0.08); padding:8px 12px; border-radius:10px; border:1px dashed rgba(13,148,136,0.3);">
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            <label style="margin:0; font-size:0.8rem; font-weight:700; color:#115e59;">Lama HD (jam):</label>
-                            <input type="number" id="lamaHD" value="4" min="1" max="8" style="width:60px; padding:4px; font-size:0.85rem; font-weight:700;" oninput="recalcAllKtV()">
-                        </div>
-                        <label style="margin:0; display:flex; align-items:center; gap:6px; font-size:0.78rem; color:#7e22ce; font-weight:700; cursor:pointer;">
-                            <input type="checkbox" id="editModeCheckbox" style="width:auto; accent-color:#7e22ce;">
-                            Mode Edit: Hapus data lama (Tgl/Shift/Tim sama) lalu simpan ulang. Centang jika ingin koreksi data sebelumnya.
-                        </label>
-                    </div>
-
                     <div class="table-container">
                         <table class="monitoring-table" id="monitoringTable">
                             <thead>
                                 <tr>
-                                    <th>Bed</th><th>Nama</th><th>JK</th><th>TD PRE</th><th>TD INTRA</th><th>TD POST</th><th>Gol Darah</th><th>TB</th><th>BB</th><th>AKSES</th><th>DIALIZER</th><th>UFG (L)</th><th>QB</th><th>QD</th><th>Heparin</th><th>EPO/FE</th><th>Kt/V</th><th>Transfusi</th><th>Keterangan</th><th>Penyerah</th><th>Penerima</th><th>Aksi</th>
+                                    <th>Bed</th><th>Nama</th><th>JK</th><th>TD PRE</th><th>TD INTRA</th><th>TD POST</th><th>Gol Darah</th><th>TB</th><th>BB</th><th>AKSES</th><th>DIALIZER</th><th>TIME HD</th><th>UFG (L)</th><th>QB</th><th>QD</th><th>Heparin</th><th>EPO/FE</th><th>Kt/V</th><th>HB/Trans lb</th><th>Assesment</th><th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="monitoringBody"></tbody>
                         </table>
                     </div>
                     
-                    <!-- Custom WA Nomor untuk Monitoring -->
                     <div style="margin-top: 15px;">
                         <label>Nomor WA Tujuan (Khusus Share Monitoring)</label>
                         <input type="text" id="waMonitoringNumber" placeholder="Contoh: 6281234567890 (Kosongkan jika umum)">
@@ -506,11 +697,9 @@
                         <h2>Pelapor</h2>
                     </div>
                     <input type="text" id="pengirim1" placeholder="Nama Anda (Wajib diisi untuk Laporan)">
-                    <div class="btn-group-4">
+                    <div class="btn-group">
                         <button class="btn btn-wa" onclick="kirimWA()"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>
-                        <button class="btn btn-pdf" onclick="cetakPDF()"><i class="fa-solid fa-print"></i> Cetak PDF</button>
                         <button class="btn btn-word" onclick="exportWord()"><i class="fa-solid fa-file-word"></i> Export Word</button>
-                        <button class="btn btn-drive" onclick="uploadToDrive()"><i class="fa-brands fa-google-drive"></i> Upload Drive</button>
                     </div>
                     <button class="btn-reset" onclick="resetData()"><i class="fa-solid fa-trash-can"></i> Reset Semua Data</button>
                 </div>
@@ -523,8 +712,7 @@
                     <h2>MUTU</h2>
                 </div>
                 <p style="color: var(--text-muted); text-align: center; margin-top: 15px; line-height: 1.6; font-size: 0.85rem;">
-                    Analisis data dari sheet <b>REKAP_HARIAN</b> per rentang tanggal.<br>Menampilkan jumlah murni (tanpa persentase) untuk Kt/V, Akses Vaskular, Jenis Kelamin, Transfusi, dan <b>Pasien Anak / Dewasa</b> per shift.<br>
-                    <span style="font-size:0.78rem; color:#7e22ce;"><i class="fa-solid fa-circle-info"></i> <b>Anak</b> = nama pasien berawalan <b>"AN."</b> &nbsp;|&nbsp; <b>Dewasa</b> = tanpa awalan "AN."</span>
+                    Analisis data dari sheet <b>REKAP_HARIAN</b> per rentang tanggal.<br>Menampilkan jumlah murni (tanpa persentase) untuk Kt/V, Akses Vaskular, Jenis Kelamin, Transfusi, dan <b>Kategori Usia (Anak / Dewasa)</b> per shift.<br><span style="font-size:0.78rem;"><i>Klasifikasi: nama berawalan <b>"AN."</b> = <b>Anak</b>, selainnya = <b>Dewasa</b>.</i></span>
                 </p>
                 <div class="grid-2" style="margin-top: 15px;">
                     <div><label>Tanggal Awal</label><input type="date" id="ft_start_date"></div>
@@ -542,15 +730,56 @@
 
             <!-- ================= SLIDE 3 : PENCARIAN PASIEN ================= -->
             <div id="slide3" class="page">
-                <div class="main-title-3d">
-                    <div class="icon-box">🔍</div>
-                    <h2>Pencarian Pasien</h2>
+                <div class="search-poster">
+                    <h1><i class="fa-solid fa-magnifying-glass-chart"></i> PENCARIAN PASIEN</h1>
+                    <p>Sistem Database Hemodialisa Terintegrasi</p>
+                    <div class="poster-icons">
+                        <div class="poster-icon-item"><i class="fa-solid fa-calendar-days"></i> Filter Tanggal</div>
+                        <div class="poster-icon-item"><i class="fa-solid fa-users"></i> Filter Shift & Tim</div>
+                        <div class="poster-icon-item"><i class="fa-solid fa-database"></i> Data Real-time</div>
+                    </div>
                 </div>
-                <div style="text-align: center; margin-top: 40px;">
-                    <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 0.9rem;">Klik tombol di bawah untuk membuka halaman pencarian pasien Hemodialisa.</p>
+                
+                <div class="section-card section-card-purple">
+                    <div class="section-title">
+                        <div class="icon-box">🔗</div>
+                        <h2>Pencarian Cepat (Link Eksternal)</h2>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin: 5px 0 15px;">Klik tombol di bawah untuk membuka halaman pencarian pasien Hemodialisa.</p>
                     <a href="https://bumimadinahdb26-cloud.github.io/pencarianHD/" target="_blank" class="btn btn-wa" style="display: inline-flex; text-decoration: none; padding: 12px 30px; font-size: 1rem;">
                         <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Halaman Pencarian
                     </a>
+                </div>
+
+                <div class="section-card section-card-green">
+                    <div class="section-title">
+                        <div class="icon-box">🔎</div>
+                        <h2>Pencarian Berdasarkan Tanggal, Shift & Tim</h2>
+                    </div>
+                    <div class="grid-2">
+                        <div>
+                            <label>Tanggal</label>
+                            <input type="date" id="searchPasienDate">
+                        </div>
+                        <div></div>
+                    </div>
+                    <label>Shift</label>
+                    <div class="checkbox-group" id="searchShiftGroup">
+                        <label class="check-item"><input type="checkbox" value="1" checked> Shift 1</label>
+                        <label class="check-item"><input type="checkbox" value="2" checked> Shift 2</label>
+                        <label class="check-item"><input type="checkbox" value="3" checked> Shift 3</label>
+                    </div>
+                    
+                    <label>Tim</label>
+                    <div class="checkbox-group" id="searchTimGroup">
+                        <label class="check-item"><input type="checkbox" value="1" checked> Tim 1</label>
+                        <label class="check-item"><input type="checkbox" value="2" checked> Tim 2</label>
+                    </div>
+                    
+                    <button class="btn btn-wa" onclick="searchPasienByParams()" style="width: 100%; margin-top: 15px;">
+                        <i class="fa-solid fa-magnifying-glass"></i> Cari Pasien
+                    </button>
+                    <div id="searchPasienResult" style="margin-top: 20px;"></div>
                 </div>
             </div>
 
@@ -588,78 +817,41 @@
                     <h2>Quick Access</h2>
                 </div>
                 <p style="color: var(--text-muted); text-align: center; margin: 15px 0; font-size: 0.85rem;">
-                    Daftar dokumen atau Quick Access beserta bukti link. Data tersimpan di Spreadsheet dan dapat dilihat semua pengguna.
+                    Daftar dokumen atau link Quick Access. Data otomatis dibaca langsung dari Google Spreadsheet.
                 </p>
-                <div class="section-card section-card-green">
-                    <div class="section-title">
-                        <div class="icon-box">🔗</div>
-                        <h2>Tambah Dokumen / Link</h2>
-                    </div>
-                    <div class="grid-2">
-                        <div><label>Nama Dokumen / Laporan</label><input type="text" id="specialName" placeholder="Contoh: Laporan Insiden Bulan Mei"></div>
-                        <div><label>Bukti Link (URL)</label><input type="url" id="specialUrl" placeholder="https://drive.google.com/..."></div>
-                    </div>
-                    <button class="btn btn-wa" onclick="addSpecialLink()" style="width: 100%; margin-top: 12px;"><i class="fa-solid fa-plus"></i> Simpan ke Server</button>
-                </div>
                 <div class="section-card section-card-blue">
                     <div class="section-title">
                         <div class="icon-box">📂</div>
-                        <h2>Daftar Dokumen Tersimpan</h2>
+                        <h2>Daftar Dokumen / Link Tersimpan</h2>
                     </div>
                     <div id="specialListContainer" style="display: flex; flex-direction: column; gap: 8px;">
                         <div style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 20px;">Memuat data dari server...</div>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-</div>
 
-<div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
-<aside id="mobileSidebar" class="mobile-sidebar">
-    <div class="sidebar-top">
-        <span class="sidebar-brand">☰ Menu Navigasi</span>
-        <button class="sidebar-close" onclick="closeSidebar()"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div class="sidebar-menu">
-        <button class="side-item active" data-tab="0" onclick="switchTab(0)"><i class="fa-solid fa-house"></i> Beranda</button>
-        <button class="side-item" data-tab="1" onclick="switchTab(1)"><i class="fa-solid fa-file-pen"></i> Laporan Harian</button>
-        <button class="side-item" data-tab="2" onclick="switchTab(2)"><i class="fa-solid fa-chart-line"></i> MUTU</button>
-        <button class="side-item" data-tab="3" onclick="switchTab(3)"><i class="fa-solid fa-magnifying-glass"></i> Cari Pasien</button>
-        <button class="side-item" data-tab="4" onclick="switchTab(4)"><i class="fa-solid fa-calendar-days"></i> Jadwal</button>
-        <button class="side-item" data-tab="5" onclick="switchTab(5)"><i class="fa-solid fa-thumbtack"></i> Quick Access</button>
-    </div>
-</aside>
+            <!-- MODAL WHATSAPP -->
+            <div id="reportModal" class="modal-overlay" style="display: none;">
+                <div class="modal-box">
+                    <div class="modal-header">
+                        <h3 id="modalTitle">Preview Laporan</h3>
+                        <button onclick="closeReportModal()"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="modal-body"><pre id="modalMessage"></pre></div>
+                    <div class="modal-actions">
+                        <button class="btn-secondary" onclick="closeReportModal()">✏️ Tutup / Edit</button>
+                        <button class="btn-sendwa" onclick="sendReportWA()"><i class="fa-brands fa-whatsapp"></i> Kirim via WA</button>
+                    </div>
+                </div>
+            </div>
 
-<!-- MODAL WHATSAPP -->
-<div id="reportModal" class="modal-overlay" style="display: none;">
-    <div class="modal-box">
-        <div class="modal-header">
-            <h3 id="modalTitle">Preview Laporan</h3>
-            <button onclick="closeReportModal()"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div class="modal-body"><pre id="modalMessage"></pre></div>
-        <div class="modal-actions">
-            <button class="btn-secondary" onclick="closeReportModal()">✏️ Tutup / Edit</button>
-            <button class="btn-sendwa" onclick="sendReportWA()"><i class="fa-brands fa-whatsapp"></i> Kirim via WA</button>
-        </div>
-    </div>
-</div>
-
-<!-- MODAL PRATINJAU PDF -->
-<div id="pdfModal" class="modal-overlay" style="display: none;">
-    <div class="modal-box" style="max-width: 800px; width: 95%;">
-        <div class="modal-header">
-            <h3>Pratinjau Cetak PDF</h3>
-            <button onclick="closePdfModal()"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div class="modal-body" style="max-height: 70vh; overflow-y: auto; background: #e2e8f0; padding: 20px;">
-            <div style="background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-                <h1 id="pdfPreviewTitle" style="text-align:center; font-size: 1.2rem; margin-bottom: 20px; font-family: Arial, sans-serif;"></h1>
-                <div id="pdfPreviewContent" style="font-family: 'Courier New', Courier, monospace; font-size: 0.8rem; line-height: 1.5;"></div>
-                <div style="margin-top: 60px; display: flex; justify-content: flex-end; text-align: center; font-family: Arial, sans-serif; width: 100%;">
-                    <div style="width: 40%;">
-                        <p style="margin:0; font-size: 12px; font-weight: 600;">Penanggung Jawab,</p>
+            <!-- AREA UNTUK PRINT (Dibaca oleh html2pdf) -->
+            <div class="print-area" id="printArea">
+                <h1 id="printTitle" style="text-align:center; font-family: Arial;"></h1>
+                <div id="printContentHTML" style="font-family: Arial;"></div>
+                <div style="margin-top: 60px; text-align: right; width: 100%;">
+                    <div style="display: inline-block; text-align: center; font-family: Arial;">
+                        <p style="margin:0; font-size: 12px;">Penanggung Jawab,</p>
                         <img src="tanda.png" alt="TTD Penanggung Jawab" style="height: 80px; object-fit: contain; margin: 0 auto; display: block;" crossorigin="anonymous">
                         <p style="margin:0; font-weight: bold; text-decoration: underline;">Wahyu Wulandari, S.Kep. Ners</p>
                         <p style="margin:0; font-size: 11px;">NIP. 198102202008012009</p>
@@ -667,28 +859,38 @@
                 </div>
             </div>
         </div>
-        <div class="modal-actions" style="grid-template-columns: 1fr;">
-            <button class="btn btn-pdf" onclick="triggerPrint()"><i class="fa-solid fa-print"></i> Cetak / Simpan sebagai PDF</button>
-        </div>
     </div>
+    
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+    <aside class="mobile-sidebar" id="mobileSidebar">
+        <div class="sidebar-top">
+            <div class="sidebar-brand">Laporan Digital</div>
+            <button class="sidebar-close" onclick="closeSidebar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <nav class="sidebar-menu">
+            <button class="side-item active" data-tab="0" onclick="switchTab(0)"><i class="fa-solid fa-house"></i> Beranda</button>
+            <button class="side-item" data-tab="1" onclick="switchTab(1)"><i class="fa-solid fa-file-pen"></i> Laporan Harian</button>
+            <button class="side-item" data-tab="2" onclick="switchTab(2)"><i class="fa-solid fa-chart-line"></i> MUTU</button>
+            <button class="side-item" data-tab="3" onclick="switchTab(3)"><i class="fa-solid fa-magnifying-glass"></i> Cari Pasien</button>
+            <button class="side-item" data-tab="4" onclick="switchTab(4)"><i class="fa-solid fa-calendar-days"></i> Jadwal</button>
+            <button class="side-item" data-tab="5" onclick="switchTab(5)"><i class="fa-solid fa-thumbtack"></i> Quick Access</button>
+            <div style="margin-top: 20px; text-align: center; padding: 0 10px;">
+                <a href="https://zennezlab.github.io/Travelling-Medik/" target="_blank" title="Surat Travelling Medik">
+                    <img src="tm.png" alt="Surat Travelling Medik" style="height: 300px; width: 200px; max-width: 100%; object-fit: contain; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); margin: 0 auto;">
+                </a>
+            </div>
+        </nav>
+    </aside>
 </div>
 
-<!-- AREA UNTUK PRINT (Dibaca oleh html2pdf) -->
-<div class="print-area" id="printArea">
-    <h1 id="printTitle" style="text-align:center; font-family: Arial;"></h1>
-    <div id="printContentHTML" style="font-family: Arial;"></div>
-    <div style="margin-top: 60px; text-align: right; width: 100%;">
-        <div style="display: inline-block; text-align: center; font-family: Arial;">
-            <p style="margin:0; font-size: 12px;">Penanggung Jawab,</p>
-            <img src="tanda.png" alt="TTD Penanggung Jawab" style="height: 80px; object-fit: contain; margin: 0 auto; display: block;" crossorigin="anonymous">
-            <p style="margin:0; font-weight: bold; text-decoration: underline;">Wahyu Wulandari, S.Kep. Ners</p>
-            <p style="margin:0; font-size: 11px;">NIP. 198102202008012009</p>
-        </div>
-    </div>
-</div>
+<!-- Script YouTube API diletakkan di bawah agar tidak race condition -->
+<script src="https://www.youtube.com/iframe_api"></script>
 
 <script>
-var MONITORING_API_URL = "https://script.google.com/macros/s/AKfycbxfFfPfNRq-aLSv39evhFvB85ac12koQPF1SMsjOXV4nZ3uEi4N2jMp25QMdePClh64KQ/exec";
+function getLocalData(key, def) { try { return localStorage.getItem(key) || def; } catch(e) { return def; } }
+function setLocalData(key, val) { try { localStorage.setItem(key, val); } catch(e) {} }
+
+var MONITORING_API_URL = "https://script.google.com/macros/s/AKfycbw9tYfIIP1ZYNSyWKlrHxMLGpty3lyx3kjlpDWvvBqkxF92W8WcZL04ONZ8VnOe3iHXvg/exec";
 var REKAP_SHEET_ID = "1gD_mYqo5x30zYfQQWb5dm8woKgwsV5aqjBXVNpUyf0c";
 var REKAP_GID = "652284391";
 var JADWAL_SHEET_ID = "1bNTq4ImrP-4bE7WPqYiWPLCGQVrM1fgGe7TI_3vv9a0";
@@ -696,13 +898,243 @@ var JADWAL_GID = "1100922958";
 var WA_NUMBER = ""; 
 var DIVIDER = "━━━━━━━━━━━━━━━━━";
 
-var SPECIAL_API_URL = "https://script.google.com/macros/s/AKfycbwW4U1VoES7npwCOT0fC_9_DzjjVFgjISUzd3fExR5IWj6pQ8GsJJxcbq9TXfSDjy-c.exec"; 
-var SPECIAL_SHEET_ID = "1MTojgwzDM8hfUIgGP2G_QaS75QOjLFc8gXtoQSUi_Xs";
-var SPECIAL_GID = "0";
+var SPECIAL_API_URL = "https://script.google.com/macros/s/AKfycbxfFfPfNRq-aLSv39evhFvB85ac12koQPF1SMsjOXV4nZ3uEi4N2jMp25QMdePClh64KQ/exec"; 
+var SPECIAL_SHEET_ID = "1gD_mYqo5x30zYfQQWb5dm8woKgwsV5aqjBXVNpUyf0c";
+var SPECIAL_GID = "197653163";
+
+var SEARCH_PASIEN_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSLoc7yUqr4bOCQ8hN8b7dkoxaiUPQMbi3B1lL4QmNRfhQxpKovP5OUd6j3Hc4I2cMdPk64k0KvXdQy/pub?gid=1350268941&single=true&output=csv";
+var lastSearchPasienData = { headers: [], rows: [] };
 
 var patientData = [];
 var specialLinks = [];
 var monitoringSheetSaved = false; 
+
+// ==== YOUTUBE & LOCAL SUPER PLAYER LOGIC ====
+var ytVideoIds = ['FKijnRja8is', 'XJ1Jigjg1wo', 'cPkE0IbDVs4', 'd4CF4km1rUQ', 'Z5xZ4gFwGGk'];
+var playlist = []; 
+ytVideoIds.forEach(function(id) { playlist.push({type: 'yt', id: id}); });
+
+var currentTrackIndex = 0;
+var ytPlayer;
+var ytReady = false;
+var localAudio = document.getElementById('localAudioPlayer');
+var audioCtx; 
+var sourceNode;
+var gainNode;
+var stereoPanner;
+var filters = [];
+
+function initAudioContext() {
+    if (audioCtx) return;
+    try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        sourceNode = audioCtx.createMediaElementSource(localAudio);
+        gainNode = audioCtx.createGain();
+        stereoPanner = audioCtx.createStereoPanner();
+        
+        var freqs = [60, 230, 910, 3600, 11000]; 
+        freqs.forEach(function(freq, i) {
+            var filter = audioCtx.createBiquadFilter();
+            filter.type = 'peaking';
+            filter.frequency.value = freq;
+            filter.Q.value = 1.4;
+            filter.gain.value = 0;
+            if (i > 0) filters[i-1].connect(filter);
+            filters.push(filter);
+        });
+
+        sourceNode.connect(filters[0]);
+        filters[filters.length - 1].connect(gainNode);
+        gainNode.connect(stereoPanner);
+        stereoPanner.connect(audioCtx.destination);
+        
+        gainNode.gain.value = 0.8; 
+    } catch(e) { 
+        console.warn("AudioContext init error:", e); 
+    }
+}
+
+function onYouTubeIframeAPIReady() {
+    try {
+        ytPlayer = new YT.Player('ytVisiblePlayer', {
+            height: '100%', width: '100%',
+            videoId: playlist[0].type === 'yt' ? playlist[0].id : '',
+            playerVars: { 'autoplay': 0, 'controls': 1, 'disablekb': 1, 'fs': 0, 'modestbranding': 1 },
+            events: {
+                'onReady': function(e) { 
+                    ytReady = true; 
+                    updatePlaylistDropdown(); 
+                },
+                'onStateChange': function(e) {
+                    if (e.data == YT.PlayerState.PLAYING) updateUI(true);
+                    else if (e.data == YT.PlayerState.ENDED) nextTrack();
+                    else if (e.data == YT.PlayerState.PAUSED) updateUI(false);
+                }
+            }
+        });
+    } catch(e) { console.warn("YT Error:", e); }
+}
+
+localAudio.addEventListener('play', function() { initAudioContext(); if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); updateUI(true); });
+localAudio.addEventListener('pause', function() { updateUI(false); });
+localAudio.addEventListener('ended', function() { nextTrack(); });
+
+function playTrack() {
+    if (currentTrackIndex >= playlist.length) return;
+    var track = playlist[currentTrackIndex];
+    if (track.type === 'yt') {
+        localAudio.pause();
+        if (ytReady) {
+            ytPlayer.unMute();
+            ytPlayer.playVideo();
+        }
+    } else {
+        if (ytReady) ytPlayer.stopVideo();
+        if (track.src) { 
+            localAudio.src = track.src; 
+            localAudio.play().catch(e=>console.warn("Play prevented:", e)); 
+        }
+    }
+}
+
+function pauseTrack() {
+    var track = playlist[currentTrackIndex];
+    if (track.type === 'yt') { if (ytReady) ytPlayer.pauseVideo(); }
+    else { localAudio.pause(); }
+}
+
+function stopTrack() {
+    var track = playlist[currentTrackIndex];
+    if (track.type === 'yt') { if (ytReady) ytPlayer.stopVideo(); }
+    else { localAudio.pause(); localAudio.currentTime = 0; }
+    updateUI(false);
+}
+
+function nextTrack() {
+    currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
+    loadTrack(currentTrackIndex, true);
+}
+
+function prevTrack() {
+    currentTrackIndex = (currentTrackIndex - 1 + playlist.length) % playlist.length;
+    loadTrack(currentTrackIndex, true);
+}
+
+function jumpToTrack(index) {
+    currentTrackIndex = parseInt(index, 10);
+    loadTrack(currentTrackIndex, true);
+}
+
+function loadTrack(index, autoplay) {
+    if (index >= playlist.length) return;
+    var track = playlist[index];
+    document.getElementById('waTitle').innerText = "Loading Track " + (index + 1) + "/" + playlist.length + "...";
+    
+    if (track.type === 'yt') {
+        localAudio.pause();
+        if (ytReady) {
+            ytPlayer.loadVideoById(track.id);
+            if (autoplay) {
+                ytPlayer.unMute();
+                ytPlayer.playVideo();
+            }
+        }
+    } else {
+        if (ytReady) ytPlayer.stopVideo();
+        localAudio.src = track.src;
+        if (autoplay) localAudio.play().catch(e=>console.warn("Play prevented:", e));
+    }
+    updatePlaylistDropdown();
+}
+
+function updateUI(isPlaying) {
+    var eq = document.getElementById('waEq');
+    var title = document.getElementById('waTitle');
+    var track = playlist[currentTrackIndex];
+    
+    if (isPlaying) {
+        eq.classList.add('playing');
+        var name = track.type === 'yt' ? "YouTube Track " + (currentTrackIndex + 1) : track.name;
+        title.innerText = "▶ " + name + " (" + (currentTrackIndex + 1) + "/" + playlist.length + ")";
+    } else {
+        eq.classList.remove('playing');
+        title.innerText = "❚❚ Paused: Track " + (currentTrackIndex + 1) + "/" + playlist.length;
+    }
+}
+
+function updatePlaylistDropdown() {
+    var dropdown = document.getElementById('playlistDropdown');
+    if(!dropdown) return;
+    dropdown.innerHTML = '';
+    playlist.forEach(function(track, index) {
+        var option = document.createElement('option');
+        option.value = index;
+        var name = track.type === 'yt' ? "YouTube Track " + (index + 1) : track.name;
+        option.innerText = (index + 1) + ". " + name;
+        if (index === currentTrackIndex) option.selected = true;
+        dropdown.appendChild(option);
+    });
+}
+
+function setVolume(val) {
+    document.getElementById('volLabel').innerText = val + "%";
+    var vol = val / 100;
+    if (audioCtx && gainNode) gainNode.gain.value = vol; 
+    if (ytReady) ytPlayer.setVolume(vol * 100); 
+    localAudio.volume = vol; 
+}
+
+function setBalance(val) {
+    document.getElementById('balLabel').innerText = val == 0 ? 'C' : (val < 0 ? 'L' + Math.abs(val) : 'R' + val);
+    if (audioCtx && stereoPanner) {
+        stereoPanner.pan.value = val / 50; 
+    }
+}
+
+function setEQ(index, val) {
+    document.getElementById('eq' + index + 'l').innerText = val;
+    if (audioCtx && filters[index - 1]) {
+        filters[index - 1].gain.value = val; 
+    }
+}
+
+function toggleEQ() {
+    var eqDiv = document.getElementById('eqContainer');
+    if(eqDiv) eqDiv.classList.toggle('wa-eq-show');
+}
+
+function addLocalFiles(event) {
+    var files = event.target.files;
+    for (var i = 0; i < files.length; i++) {
+        var file = files[i];
+        var url = URL.createObjectURL(file);
+        playlist.push({ type: 'local', src: url, name: file.name });
+    }
+    alert(files.length + " file lokal berhasil ditambahkan ke playlist!");
+    updatePlaylistDropdown(); 
+}
+
+function addUrlTrack() {
+    var url = prompt("Masukkan Link (URL):\n- Link YouTube (contoh: https://youtu.be/XXXX)\n- Link MP3/MP4 Online (contoh: https://web.com/lagu.mp3)");
+    if (!url || url.trim() === "") return;
+    
+    var ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/))([a-zA-Z0-9_-]{11})/);
+    
+    if (ytMatch && ytMatch[1]) {
+        playlist.push({ type: 'yt', id: ytMatch[1] });
+        alert("Link YouTube berhasil ditambahkan!");
+    } else {
+        playlist.push({ type: 'local', src: url, name: "Online URL" });
+        alert("Link media berhasil ditambahkan! (Catatan: Equalizer mungkin tidak berfungsi penuh pada link online karena batasan keamanan CORS browser)");
+    }
+    
+    updatePlaylistDropdown();
+    if (playlist.length > 0) {
+        currentTrackIndex = playlist.length - 1;
+        loadTrack(currentTrackIndex, true);
+    }
+}
+// ==== END PLAYER LOGIC ====
 
 function updateClock() {
     var now = new Date();
@@ -711,8 +1143,30 @@ function updateClock() {
     var h = String(now.getHours()).padStart(2, '0'), m = String(now.getMinutes()).padStart(2, '0'), s = String(now.getSeconds()).padStart(2, '0');
     document.getElementById('clockTime').innerText = h + ':' + m + ':' + s;
     document.getElementById('clockDate').innerText = days[now.getDay()] + ', ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
+    
+    var adj = parseInt(getLocalData('hijriAdjustment', '0'), 10);
+    now.setDate(now.getDate() + adj);
+    try {
+        var hijriFmt = new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' });
+        document.getElementById('clockHijri').innerText = 'Hijriyah: ' + hijriFmt.format(now) + ' H';
+    } catch (e) {
+        document.getElementById('clockHijri').innerText = 'Hijriyah: -';
+    }
 }
 setInterval(updateClock, 1000); updateClock();
+
+function adjustHijri() {
+    var currentAdj = parseInt(getLocalData('hijriAdjustment', '0'), 10);
+    var input = prompt('Pengaturan Penyesuaikan Tanggal Hijriyah\n\nKarena perbedaan metode Hisab & Rukyat, tanggal Hijriyah mungkin perlu disesuaikan dengan keputusan Kemenag setempat.\n\nMasukkan angka penyesuaikan (hari):\nContoh: 1 (tambah 1 hari)\n-1 (kurangi 1 hari)\n0 (Tanpa penyesuaian)\n\nNilai saat ini: ' + currentAdj, String(currentAdj));
+    if (input !== null) {
+        var newAdj = parseInt(input.trim(), 10);
+        if (!isNaN(newAdj)) {
+            setLocalData('hijriAdjustment', newAdj);
+            alert('✅ Penyesuaian disimpan! Tanggal Hijriyah akan otomatis diperbarui pada jam dan laporan.');
+            updateClock();
+        } else { alert('⚠️ Masukkan angka yang valid!'); }
+    }
+}
 
 async function fetchPrayerTimes() {
     try {
@@ -741,12 +1195,16 @@ function formatTanggalID(value) {
     var d = new Date(value + 'T00:00:00'); if (isNaN(d.getTime())) return value;
     var hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][d.getDay()];
     var bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][d.getMonth()];
-    return hari + ', ' + d.getDate() + ' ' + bulan + ' ' + d.getFullYear();
+    var gregText = hari + ', ' + d.getDate() + ' ' + bulan + ' ' + d.getFullYear();
+    var adj = parseInt(getLocalData('hijriAdjustment', '0'), 10);
+    var hijriDate = new Date(d);
+    hijriDate.setDate(hijriDate.getDate() + adj);
+    try {
+        var hijriFmt = new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' });
+        return gregText + ' / ' + hijriFmt.format(hijriDate) + ' H';
+    } catch (e) { return gregText; }
 }
-function getLocalISODate(d) {
-    if (!d) return '';
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-}
+function getLocalISODate(d) { if (!d) return ''; return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 var BULAN_ID = { januari: 0, februari: 1, maret: 2, april: 3, mei: 4, juni: 5, juli: 6, agustus: 7, september: 8, oktober: 9, november: 10, desember: 11 };
 function parseSheetDate(s) {
     if (!s) return null; s = String(s).trim().toLowerCase(); if (!s || s === '-' || s === '—') return null;
@@ -777,7 +1235,7 @@ function switchTab(n) {
 }
 function openSidebar() { document.getElementById('mobileSidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('show'); }
 function closeSidebar() { document.getElementById('mobileSidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeSidebar(); closeReportModal(); closePdfModal(); } });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeSidebar(); closeReportModal(); } });
 
 function sendKritikWA() {
     var msg = document.getElementById('kritikSaranInput').value.trim();
@@ -800,17 +1258,37 @@ function setSectionLocked(id, locked) {
     if (locked) { el.classList.add('section-hidden'); } else { el.classList.remove('section-hidden'); }
 }
 
+function handleShiftChange() {
+    var shiftVal = document.getElementById('shift1').value;
+    var timField = document.getElementById('timField');
+    var timSelect = document.getElementById('tim1');
+    if (shiftVal === '3' || shiftVal === '4' || shiftVal === 'Cito') {
+        timField.classList.add('field-locked');
+        timSelect.disabled = true;
+    } else {
+        timField.classList.remove('field-locked');
+        timSelect.disabled = false;
+    }
+}
+
 function applyRoleRules() {
-    var rules = ROLE_SECTIONS[getRole()];
+    var role = getRole();
+    var rules = ROLE_SECTIONS[role];
     rules.aktif.forEach(function (id) { setSectionLocked(id, false); });
     rules.terkunci.forEach(function (id) { setSectionLocked(id, true); });
 
     var sf = document.getElementById('shiftField'), ss = document.getElementById('shift1');
-    if (getRole() === 'KATIM') { sf.classList.add('field-locked'); ss.disabled = true; }
-    else { sf.classList.remove('field-locked'); ss.disabled = false; }
+    var tf = document.getElementById('timField'), ts = document.getElementById('tim1');
+    if (role === 'KATIM') {
+        sf.classList.add('field-locked'); ss.disabled = true;
+        tf.classList.remove('field-locked'); ts.disabled = false;
+    } else {
+        sf.classList.remove('field-locked'); ss.disabled = false;
+        handleShiftChange(); 
+    }
 
     var notice = document.getElementById('roleNotice');
-    if (getRole() === 'KATIM') {
+    if (role === 'KATIM') {
         notice.className = 'role-notice katim';
         notice.innerHTML = '<b>MODE KATIM</b> — Laporan berisi: <b>Anggota Tim, Job Desk Petugas, Rencana Tindakan Umum, Pelapor</b>.<br>Judul WA: <b>LAPORAN KATIM 1 / LAPORAN KATIM 2</b>.';
     } else {
@@ -819,10 +1297,17 @@ function applyRoleRules() {
     }
 }
 
+function isTimDisabled() {
+    var shiftVal = document.getElementById('shift1').value;
+    return (shiftVal === '3' || shiftVal === '4' || shiftVal === 'Cito');
+}
+
 function getReportTitle() {
     var tim = document.getElementById('tim1').value;
+    var shiftVal = document.getElementById('shift1').value;
     if (getRole() === 'KATIM') return 'LAPORAN KATIM ' + tim;
-    return 'LAPORAN PERAWAT PELAKSANA TIM ' + tim + ' SHIFT ' + document.getElementById('shift1').value;
+    if (isTimDisabled()) return 'LAPORAN PERAWAT PELAKSANA SHIFT ' + shiftVal;
+    return 'LAPORAN PERAWAT PELAKSANA TIM ' + tim + ' SHIFT ' + shiftVal;
 }
 
 var memberCount = 0;
@@ -858,10 +1343,9 @@ function markMonitoringUnsaved() { monitoringSheetSaved = false; }
 function addMonitorRow(focusCol) {
     markMonitoringUnsaved();
     var tr = document.createElement('tr');
-    var ketTemplate = "Keluhan pre : \nKeluhan intra : \nKeluhan post : ";
+    var soapTemplate = ""; 
     var defaultQD = "500";
     var defaultHeparin = "5000";
-
     tr.innerHTML =
         '<td><input type="text" placeholder="Bed" style="padding:4px; font-size:0.75rem;" oninput="markMonitoringUnsaved()"></td>' +
         '<td><div style="display:flex; align-items:center; gap:2px;"><input type="text" list="patientList" placeholder="Nama Pasien" oninput="autoFillPasien(this)" onchange="autoFillPasien(this)" style="padding:4px; font-size:0.75rem;"><button type="button" class="row-del" onclick="markMonitoringUnsaved(); this.closest(\'tr\').remove()" title="Hapus baris"><i class="fa-solid fa-circle-xmark"></i></button></div></td>' +
@@ -871,21 +1355,19 @@ function addMonitorRow(focusCol) {
         '<td><input type="text" placeholder="mmHg" style="padding:4px; font-size:0.75rem;" oninput="markMonitoringUnsaved()"></td>' +
         '<td><input type="text" placeholder="-" style="padding:4px; font-size:0.75rem;" oninput="markMonitoringUnsaved()"></td>' +
         '<td><input type="text" placeholder="cm" style="padding:4px; font-size:0.75rem;" oninput="markMonitoringUnsaved()"></td>' +
-        '<td><input type="text" placeholder="kg" style="padding:4px; font-size:0.75rem;" oninput="hitungKtV(this)"></td>' +
+        '<td><input type="text" placeholder="kg" style="padding:4px; font-size:0.75rem;" oninput="markMonitoringUnsaved()"></td>' +
         '<td><input type="text" list="aksesList" placeholder="-" style="padding:4px; font-size:0.75rem;" oninput="markMonitoringUnsaved()"></td>' +
         '<td><input type="text" placeholder="size" style="padding:4px; font-size:0.75rem;" oninput="autoFillDialyzer(this)" onchange="autoFillDialyzer(this)"></td>' +
+        '<td><input type="number" value="5" min="1" max="8" style="padding:4px; font-size:0.75rem; font-weight:700; color:#0d9488;" oninput="markMonitoringUnsaved()"></td>' +
         '<td><input type="text" placeholder="liter" style="padding:4px; font-size:0.75rem;" oninput="markMonitoringUnsaved()"></td>' +
-        '<td><input type="text" value="250" style="padding:4px; font-size:0.75rem; font-weight:700; color:#0d9488;" oninput="hitungKtV(this)"></td>' +
+        '<td><input type="text" value="250" style="padding:4px; font-size:0.75rem; font-weight:700; color:#0d9488;" oninput="markMonitoringUnsaved()"></td>' +
         '<td><input type="text" value="' + defaultQD + '" style="padding:4px; font-size:0.75rem;" oninput="markMonitoringUnsaved()"></td>' +
         '<td><input type="text" value="' + defaultHeparin + '" style="padding:4px; font-size:0.75rem;" oninput="markMonitoringUnsaved()"></td>' +
-        '<td><input type="text" placeholder="-" style="padding:4px; font-size:0.75rem;" oninput="markMonitoringUnsaved()"></td>' +
-        '<td><input type="text" placeholder="auto" readonly style="padding:4px; font-size:0.75rem; background:#f0fdfa; font-weight:700; color:#0d9488;"></td>' +
-        '<td><input type="text" list="transfusiList" placeholder="Ada/Tidak" style="padding:4px; font-size:0.75rem;" oninput="markMonitoringUnsaved()"></td>' +
-        '<td><textarea oninput="markMonitoringUnsaved()" style="padding:4px; font-size:0.7rem; min-height:45px; width:100%; text-align:left;">' + ketTemplate + '</textarea></td>' +
-        '<td><input type="text" placeholder="Penyerah" style="padding:4px; font-size:0.75rem;" oninput="markMonitoringUnsaved()"></td>' +
-        '<td><input type="text" placeholder="Penerima" style="padding:4px; font-size:0.75rem;" oninput="markMonitoringUnsaved()"></td>';
+        '<td><select style="padding:4px; font-size:0.75rem;" oninput="markMonitoringUnsaved()"><option value="">-</option><option value="EPO">EPO</option><option value="FE">FE</option></select></td>' +
+        '<td><input type="text" placeholder="-" style="padding:4px; font-size:0.75rem; background:#f0fdfa; font-weight:700; color:#0d9488;" oninput="markMonitoringUnsaved()"></td>' +
+        '<td><input type="text" list="transfusiList" placeholder="HB/Trans" style="padding:4px; font-size:0.75rem;" oninput="markMonitoringUnsaved()"></td>' +
+        '<td><textarea oninput="markMonitoringUnsaved()" style="padding:4px; font-size:0.7rem; min-height:45px; width:100%; text-align:left;">' + soapTemplate + '</textarea></td>';
     document.getElementById('monitoringBody').appendChild(tr);
-
     if (focusCol === false) return;
     var focusIdx = (typeof focusCol === 'number') ? focusCol : 0;
     var targetTd = tr.children[focusIdx];
@@ -894,8 +1376,6 @@ function addMonitorRow(focusCol) {
         if (targetInput) { targetInput.focus(); if (targetInput.select) targetInput.select(); }
     }
 }
-
-// === FUNGSI DIALIZER → QB OTOMATIS ===
 function autoFillDialyzer(inputEl) {
     markMonitoringUnsaved();
     var tr = inputEl.closest('tr');
@@ -903,245 +1383,56 @@ function autoFillDialyzer(inputEl) {
     var inputs = tr.querySelectorAll('input');
     var dialyzerVal = String(inputEl.value || '').trim();
     var dialyzerSize = parseInt(dialyzerVal.replace(/[^0-9]/g, ''), 10);
-    var qbInput = inputs[12]; // QB di index 12
-
+    var qbInput = inputs[13]; 
     if (!isNaN(dialyzerSize) && dialyzerSize > 0) {
         if (dialyzerSize >= 130) {
-            // Random 230-300
             var randomQB = Math.floor(Math.random() * 71) + 230;
             qbInput.value = randomQB;
         } else if (dialyzerSize < 100) {
-            // 80-100, makin kecil ukuran makin kecil angka
-            // Size 60→80, 70→85, 80→90, 90→95, 99→100
             var baseQB = 80 + Math.floor((dialyzerSize - 60) * 0.5);
             if (baseQB < 80) baseQB = 80;
             if (baseQB > 100) baseQB = 100;
-            var randomQB = baseQB + Math.floor(Math.random() * 6); // +0-5 random
+            var randomQB = baseQB + Math.floor(Math.random() * 6);
             if (randomQB > 100) randomQB = 100;
             qbInput.value = randomQB;
         }
-        hitungKtV(qbInput);
     }
-}
-
-// === FUNGSI HITUNG Kt/V OTOMATIS ===
-function hitungKtV(inputEl) {
-    var tr = inputEl.closest('tr');
-    if (!tr) return;
-    var inputs = tr.querySelectorAll('input');
-    var qb = parseFloat(String(inputs[12].value || '').replace(',', '.')) || 0;
-    var bb = parseFloat(String(inputs[8].value || '').replace(',', '.')) || 0;
-    var lamaHD = parseFloat(document.getElementById('lamaHD').value) || 4;
-    var ktvInput = inputs[16]; // Kt/V di index 16
-
-    if (qb > 0 && bb > 0) {
-        var ktv = 1.4 * (qb / 250) * (lamaHD / 4) * Math.sqrt(60 / bb);
-        ktvInput.value = ktv.toFixed(2);
-    }
-    markMonitoringUnsaved();
-}
-
-// === RECALC ALL Kt/V (dipanggil saat Lama HD berubah) ===
-function recalcAllKtV() {
-    document.querySelectorAll('#monitoringBody tr').forEach(function(tr) {
-        var inputs = tr.querySelectorAll('input');
-        if (inputs.length >= 17) hitungKtV(inputs[12]);
-    });
 }
 
 (function setupMonitoringKeyboardNav() {
     var tbody = document.getElementById('monitoringBody');
     if (!tbody) return;
-    
     tbody.addEventListener('keydown', function(e) {
         var key = e.key;
         if (key !== 'Enter' && key !== 'ArrowDown' && key !== 'ArrowUp') return;
-        
         var target = e.target;
         var tag = target.tagName;
         if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') return;
-        
         var tr = target.closest('tr');
         if (!tr || tr.parentElement !== tbody) return;
-        
         var td = target.closest('td');
         if (!td) return;
-        
         var colIndex = Array.prototype.indexOf.call(tr.children, td);
-        if (colIndex > 17) return; // Updated to 17 karena ada kolom dialyzer baru
-        
+        if (colIndex > 19) return; 
         if (tag === 'TEXTAREA' && key === 'Enter') return;
-        
         var hasList = (tag === 'INPUT') && target.hasAttribute('list');
-        
         if (key === 'Enter' && hasList) {
-            setTimeout(function() {
-                moveToRow(tr, colIndex, 1);
-            }, 0);
+            setTimeout(function() { moveToRow(tr, colIndex, 1); }, 0);
             return;
         }
-        
         e.preventDefault();
-        
-        if (key === 'ArrowUp') {
-            moveToRow(tr, colIndex, -1);
-        } else {
-            moveToRow(tr, colIndex, 1);
-        }
+        if (key === 'ArrowUp') { moveToRow(tr, colIndex, -1); } else { moveToRow(tr, colIndex, 1); }
     });
-    
     function moveToRow(tr, colIndex, direction) {
         var nextRow = (direction > 0) ? tr.nextElementSibling : tr.previousElementSibling;
-        if (!nextRow) {
-            if (direction > 0) {
-                addMonitorRow(colIndex);
-            }
-            return;
-        }
+        if (!nextRow) { if (direction > 0) { addMonitorRow(colIndex); } return; }
         var nextTd = nextRow.children[colIndex];
         if (nextTd) {
             var nextInput = nextTd.querySelector('input, textarea, select');
-            if (nextInput) {
-                nextInput.focus();
-                if (nextInput.select) nextInput.select();
-            }
+            if (nextInput) { nextInput.focus(); if (nextInput.select) nextInput.select(); }
         }
     }
 })();
-
-async function recallMonitoring() {
-    var tanggal = document.getElementById('tanggal1').value;
-    var shift = document.getElementById('shift1').value;
-    var tim = document.getElementById('tim1').value;
-
-    if (!tanggal) { alert('⚠️ Pilih Tanggal Laporan terlebih dahulu!'); return; }
-
-    var hasData = getMonitoringRows().some(function(r) { return r[1] !== ''; });
-    if (hasData) {
-        if (!confirm('⚠️ Memuat data Recall akan menghapus data monitoring yang sedang Anda isi di tabel saat ini.\n\nLanjutkan me-recall data?')) return;
-    }
-
-    var tbody = document.getElementById('monitoringBody');
-    tbody.innerHTML = '<tr><td colspan="22" style="text-align:center; padding:20px;">⏳ Memuat data recall dari Server...</td></tr>';
-
-    try {
-        var url = MONITORING_API_URL + '?action=getRawMonitoring&t=' + Date.now();
-        var res = await fetch(url, { cache: 'no-store' });
-        var j = await res.json();
-
-        if (j.status !== 'success') throw new Error(j.message || 'Gagal mengambil data dari API');
-
-        var rows = j.data;
-        var headerIdx = detectHeaderRow(rows);
-        var headers = rows[headerIdx] || [];
-
-        // Deteksi kolom by header, fallback ke index fix (sesuai urutan saveMonitoring)
-        var cTgl = findCol(headers, ['tanggal', 'tgl', 'date', 'timestamp']); if (cTgl < 0) cTgl = 0;
-        var cShift = findCol(headers, ['shift']); if (cShift < 0) cShift = 1;
-        var cTim = findCol(headers, ['tim', 'team']); if (cTim < 0) cTim = 2;
-        var cBed = findCol(headers, ['bed']); if (cBed < 0) cBed = 6;
-        var cNama = findCol(headers, ['nama', 'pasien']); if (cNama < 0) cNama = 7;
-        var cJK = findCol(headers, ['jenis kelamin', 'kelamin', 'jk', 'gender', 'sex']); if (cJK < 0) cJK = 8;
-        var cPre = findCol(headers, ['td pre', 'td_pre', 'pre hd', 'pre']); if (cPre < 0) cPre = 9;
-        var cIntra = findCol(headers, ['td intra', 'td_intra', 'intra hd', 'intra']); if (cIntra < 0) cIntra = 10;
-        var cPost = findCol(headers, ['td post', 'td_post', 'post hd', 'post']); if (cPost < 0) cPost = 11;
-        var cGoldar = findCol(headers, ['gol darah', 'goldar', 'golongan darah']); if (cGoldar < 0) cGoldar = 12;
-        var cTB = findCol(headers, ['tb', 'tinggi badan']); if (cTB < 0) cTB = 13;
-        var cBB = findCol(headers, ['bb', 'berat badan']); if (cBB < 0) cBB = 14;
-        var cAkses = findCol(headers, ['akses', 'vaskular']); if (cAkses < 0) cAkses = 15;
-        var cDialyzer = findCol(headers, ['dialyzer', 'dialiser']); if (cDialyzer < 0) cDialyzer = 16;
-        var cUFG = findCol(headers, ['ufg']); if (cUFG < 0) cUFG = 17;
-        var cQB = findCol(headers, ['qb']); if (cQB < 0) cQB = 18;
-        var cQD = findCol(headers, ['qd']); if (cQD < 0) cQD = 19;
-        var cHeparin = findCol(headers, ['heparin']); if (cHeparin < 0) cHeparin = 20;
-        var cEPO = findCol(headers, ['epo/fe', 'epo', 'fe']); if (cEPO < 0) cEPO = 21;
-        var cKtV = findCol(headers, ['kt/v', 'ktv', 'kt']); if (cKtV < 0) cKtV = 22;
-        var cTrans = findCol(headers, ['transfusi']); if (cTrans < 0) cTrans = 23;
-        var cKet = findCol(headers, ['keterangan', 'ket']); if (cKet < 0) cKet = 24;
-        var cPenyerah = findCol(headers, ['penyerah']); if (cPenyerah < 0) cPenyerah = 25;
-        var cPenerima = findCol(headers, ['penerima']); if (cPenerima < 0) cPenerima = 26;
-
-        var matchedRows = [];
-
-        for (var i = headerIdx + 1; i < rows.length; i++) {
-            var r = rows[i];
-            if (!r || r.length === 0) continue;
-
-            // Match Tanggal (handle Date object & string)
-            var rowTgl = r[cTgl];
-            var rowTglStr = '';
-            if (rowTgl instanceof Date) {
-                rowTglStr = getLocalISODate(rowTgl);
-            } else {
-                rowTglStr = String(rowTgl || '').trim();
-                var parsedDate = parseSheetDate(rowTglStr);
-                if (parsedDate) rowTglStr = getLocalISODate(parsedDate);
-            }
-            if (rowTglStr !== tanggal) continue;
-
-            // Match Shift (lebih robust)
-            var rowShift = String(r[cShift] || '').trim();
-            var shiftNum = parseInt(String(shift).match(/\d/));
-            var rowShiftNum = parseInt(String(rowShift).match(/\d/));
-            if (rowShiftNum !== shiftNum) continue;
-
-            // Match Tim
-            var rowTim = String(r[cTim] || '').trim();
-            var timNum = parseInt(String(tim).match(/\d/));
-            var rowTimNum = parseInt(String(rowTim).match(/\d/));
-            if (rowTimNum !== timNum) continue;
-
-            matchedRows.push(r);
-        }
-
-        tbody.innerHTML = '';
-
-        if (matchedRows.length === 0) {
-            alert('❌ Data tidak ditemukan untuk Tanggal ' + tanggal + ', Shift ' + shift + ', Tim ' + tim + '.');
-            addMonitorRow();
-            return;
-        }
-
-        matchedRows.forEach(function(r) {
-            addMonitorRow(false);
-            var tr = tbody.lastElementChild;
-            var inputs = tr.querySelectorAll('input');
-            var textareas = tr.querySelectorAll('textarea');
-
-            if (cBed >= 0) inputs[0].value = r[cBed] || '';
-            if (cNama >= 0) inputs[1].value = r[cNama] || '';
-            if (cJK >= 0) inputs[2].value = r[cJK] || '';
-            if (cPre >= 0) inputs[3].value = r[cPre] || '';
-            if (cIntra >= 0) inputs[4].value = r[cIntra] || '';
-            if (cPost >= 0) inputs[5].value = r[cPost] || '';
-            if (cGoldar >= 0) inputs[6].value = r[cGoldar] || '';
-            if (cTB >= 0) inputs[7].value = r[cTB] || '';
-            if (cBB >= 0) inputs[8].value = r[cBB] || '';
-            if (cAkses >= 0) inputs[9].value = r[cAkses] || '';
-            if (cDialyzer >= 0) inputs[10].value = r[cDialyzer] || '';
-            if (cUFG >= 0) inputs[11].value = r[cUFG] || '';
-            if (cQB >= 0) inputs[12].value = r[cQB] || '';
-            if (cQD >= 0) inputs[13].value = r[cQD] || '';
-            if (cHeparin >= 0) inputs[14].value = r[cHeparin] || '';
-            if (cEPO >= 0) inputs[15].value = r[cEPO] || '';
-            if (cKtV >= 0) inputs[16].value = r[cKtV] || '';
-            if (cTrans >= 0) inputs[17].value = r[cTrans] || '';
-            if (textareas.length > 0 && cKet >= 0) textareas[0].value = r[cKet] || '';
-            if (cPenyerah >= 0) inputs[18].value = r[cPenyerah] || '';
-            if (cPenerima >= 0) inputs[19].value = r[cPenerima] || '';
-        });
-
-        monitoringSheetSaved = true;
-        // Auto-centang Mode Edit setelah recall
-        document.getElementById('editModeCheckbox').checked = true;
-        alert('✅ Berhasil me-recall ' + matchedRows.length + ' baris data!\n\nMode Edit OTOMATIS aktif. Jika Anda ubah data dan klik "Simpan ke Sheet", data lama akan diganti dengan yang baru.');
-
-    } catch (e) {
-        tbody.innerHTML = '';
-        addMonitorRow();
-        alert('❌ Gagal me-recall data: ' + e.message);
-    }
-}
         
 function autoFillPasien(inputEl) {
     markMonitoringUnsaved();
@@ -1161,10 +1452,9 @@ function autoFillPasien(inputEl) {
     if (p.akses) inputs[9].value = p.akses;
     if (p.dialyzer) {
         inputs[10].value = p.dialyzer;
-        autoFillDialyzer(inputs[10]); // Trigger QB auto-calc
+        autoFillDialyzer(inputs[10]); 
     }
-    if (p.qd) inputs[13].value = p.qd;
-    hitungKtV(inputs[12]); // Hitung Kt/V otomatis
+    if (p.qd) inputs[14].value = p.qd;
     tr.style.transition = 'background-color 0.5s'; tr.style.backgroundColor = '#e6fff0';
     setTimeout(function () { tr.style.backgroundColor = ''; }, 900);
 }
@@ -1172,20 +1462,22 @@ function autoFillPasien(inputEl) {
 function getMonitoringRows() {
     var rows = [];
     document.querySelectorAll('#monitoringBody tr').forEach(function (tr) {
-        var inputs = tr.querySelectorAll('input'); var textareas = tr.querySelectorAll('textarea');
-        var fields = []; inputs.forEach(function (el) { fields.push(el.value.trim()); });
-        if(textareas.length > 0) { fields.splice(18, 0, textareas[0].value.trim()); }
-        if (fields.length >= 21) rows.push(fields.slice(0, 21));
-    }); return rows;
+        var inputs = tr.querySelectorAll('input'); 
+        var selects = tr.querySelectorAll('select');
+        var textareas = tr.querySelectorAll('textarea');
+        var f = []; 
+        inputs.forEach(function (el) { f.push(el.value.trim()); }); 
+        f.splice(16, 0, selects.length > 0 ? selects[0].value.trim() : '');
+        if(textareas.length > 0) { f.splice(19, 0, textareas[0].value.trim()); }
+        if (f.length >= 20) rows.push(f.slice(0, 20)); 
+    }); 
+    return rows;
 }
 
 async function submitMonitoringSheet() {
     var rows = getMonitoringRows().filter(function (r) { return r[1] !== ''; });
     if (!rows.length) { alert('⚠️ Tidak ada baris pasien dengan nama terisi!'); return; }
-    var replaceMode = document.getElementById('editModeCheckbox').checked;
-    if (replaceMode) {
-        if (!confirm('⚠️ MODE EDIT AKTIF!\n\nData lama dengan Tanggal/Shift/Tim yang SAMA akan DIHAPUS dan diganti dengan data baru.\n\nLanjutkan?')) return;
-    }
+    var replaceMode = true; 
     var payload = {
         action: 'saveMonitoring',
         role: getRole(),
@@ -1199,30 +1491,31 @@ async function submitMonitoringSheet() {
     try { 
         await fetch(MONITORING_API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); 
         monitoringSheetSaved = true; 
-        alert('✅ Data monitoring berhasil dikirim ke Spreadsheet' + (replaceMode ? ' (Mode Edit - data lama diganti)' : '') + '.'); 
+        alert('✅ Data monitoring berhasil dikirim ke Spreadsheet.'); 
     } catch (e) { alert('❌ Gagal mengirim data: ' + e.message); }
 }
 
 function formatDaftarPasien() {
     var msg = '', idx = 0;
     document.querySelectorAll('#monitoringBody tr').forEach(function (tr) {
-        var inputs = tr.querySelectorAll('input'); var textareas = tr.querySelectorAll('textarea');
-        var f = []; inputs.forEach(function (el) { f.push(el.value.trim()); });
-        if(textareas.length > 0) { f.splice(18, 0, textareas[0].value.trim()); }
-        if (f.length < 21) return; if (!f.some(function (x) { return x !== ''; })) return; idx++;
-
+        var inputs = tr.querySelectorAll('input'); 
+        var selects = tr.querySelectorAll('select');
+        var textareas = tr.querySelectorAll('textarea');
+        var f = []; 
+        inputs.forEach(function (el) { f.push(el.value.trim()); });
+        f.splice(16, 0, selects.length > 0 ? selects[0].value.trim() : '');
+        if(textareas.length > 0) { f.splice(19, 0, textareas[0].value.trim()); }
+        if (f.length < 20) return; if (!f.some(function (x) { return x !== ''; })) return; idx++;
         msg += idx + '. *Bed ' + (f[0] || '-') + ' — ' + (f[1] || '-') + '*\n';
         msg += '   • JK: ' + (f[2] || '-') + ' | Goldar: ' + (f[6] || '-') + ' | TB: ' + (f[7] || '-') + ' | BB: ' + (f[8] || '-') + '\n';
         msg += '   • TD Pre: ' + (f[3] || '-') + ' | TD Intra: ' + (f[4] || '-') + ' | TD Post: ' + (f[5] || '-') + '\n';
-        msg += '   • Akses: ' + (f[9] || '-') + ' | Dialyzer: ' + (f[10] || '-') + ' | UFG: ' + (f[11] || '-') + '\n';
-        msg += '   • QB: ' + (f[12] || '-') + ' | QD: ' + (f[13] || '-') + ' | Heparin: ' + (f[14] || '-') + ' | EPO/FE: ' + (f[15] || '-') + '\n';
-        msg += '   • Kt/V: ' + (f[16] || '-') + ' | Transfusi: ' + (f[17] || '-') + '\n';
-        if (f[18] && f[18] !== 'Keluhan pre : \nKeluhan intra : \nKeluhan post : ') {
-            msg += '   • Keterangan:\n';
-            f[18].split('\n').forEach(function(line) { if(line.trim()) msg += '     ' + line.trim() + '\n'; });
+        msg += '   • Akses: ' + (f[9] || '-') + ' | Dialyzer: ' + (f[10] || '-') + ' | Time HD: ' + (f[11] || '-') + ' | UFG: ' + (f[12] || '-') + '\n';
+        msg += '   • QB: ' + (f[13] || '-') + ' | QD: ' + (f[14] || '-') + ' | Heparin: ' + (f[15] || '-') + ' | EPO/FE: ' + (f[16] || '-') + '\n';
+        msg += '   • Kt/V: ' + (f[17] || '-') + ' | HB/Trans lb: ' + (f[18] || '-') + '\n';
+        if (f[19] && f[19] !== 'DS: <keluhan>\nDO:<TD: , ND:, RR:, S:, dll>\nA: \nP: <HD sesuai program, cek ..., dll>') {
+            msg += '   • SOAP:\n';
+            f[19].split('\n').forEach(function(line) { if(line.trim()) msg += '     ' + line.trim() + '\n'; });
         }
-        msg += '   • *Penyerah:* ' + (f[19] || '-') + '\n';
-        msg += '   • *Penerima:* ' + (f[20] || '-') + '\n';
     });
     return { text: msg, total: idx };
 }
@@ -1230,32 +1523,46 @@ function formatDaftarPasien() {
 function shareMonitoringWA() {
     var dp = formatDaftarPasien(); if (!dp.total) { alert('⚠️ Belum ada data pasien yang terisi!'); return; }
     if (!monitoringSheetSaved) { alert('⚠️ PERHATIAN!\nData Monitoring belum disimpan ke Sheet.\nHarap klik tombol "Simpan ke Sheet" terlebih dahulu.'); document.getElementById('secPasien').scrollIntoView({ behavior: 'smooth' }); return; }
-    var msg = '*' + getReportTitle() + ' — MONITORING*\n' + DIVIDER + '\nTanggal: ' + formatTanggalID(document.getElementById('tanggal1').value) + '\nTim: ' + document.getElementById('tim1').value + '\n';
-    if (getRole() === 'PERAWAT') msg += 'Shift: ' + document.getElementById('shift1').value + '\n';
+    var role = getRole();
+    var timVal = document.getElementById('tim1').value;
+    var shiftVal = document.getElementById('shift1').value;
+    var disabledTim = isTimDisabled();
+    var msg = '*' + getReportTitle() + ' — MONITORING*\n' + DIVIDER + '\nTanggal: ' + formatTanggalID(document.getElementById('tanggal1').value) + '\n';
+    if (role === 'PERAWAT') {
+        if (!disabledTim) msg += 'Tim: ' + timVal + '\n';
+        msg += 'Shift: ' + shiftVal + '\n';
+    } else {
+        msg += 'Tim: ' + timVal + '\n';
+    }
     msg += '\n' + DIVIDER + '\n*MONITORING*\n' + dp.text + 'Total pasien: ' + dp.total + '\n' + DIVIDER;
-    
-    // Cek apakah ada custom nomor WA untuk monitoring
     var customNum = document.getElementById('waMonitoringNumber').value.trim();
     var baseUrl = 'https://wa.me/';
     if (customNum) {
-        customNum = customNum.replace(/[^0-9]/g, ''); // Hapus karakter selain angka
+        customNum = customNum.replace(/[^0-9]/g, ''); 
         baseUrl = 'https://wa.me/' + customNum;
     } else if (WA_NUMBER) {
         baseUrl = 'https://wa.me/' + WA_NUMBER;
     }
-    
     window.open(baseUrl + '?text=' + encodeURIComponent(msg), '_blank');
 }
 
 function buildReportMessage() {
-    var role = getRole(); var pengirim = document.getElementById('pengirim1').value.trim();
-    var msg = '*' + getReportTitle() + '*\n' + DIVIDER + '\nTanggal : ' + formatTanggalID(document.getElementById('tanggal1').value) + '\nTim     : ' + document.getElementById('tim1').value + '\n';
-    if (role === 'PERAWAT') msg += 'Shift   : ' + document.getElementById('shift1').value + '\n';
+    var role = getRole(); 
+    var pengirim = document.getElementById('pengirim1').value.trim();
+    var shiftVal = document.getElementById('shift1').value;
+    var timVal = document.getElementById('tim1').value;
+    var disabledTim = isTimDisabled();
+    var msg = '*' + getReportTitle() + '*\n' + DIVIDER + '\nTanggal : ' + formatTanggalID(document.getElementById('tanggal1').value) + '\n';
+    if (role === 'KATIM') {
+        msg += 'Tim     : ' + timVal + '\n';
+    } else {
+        if (!disabledTim) { msg += 'Tim     : ' + timVal + '\n'; }
+        msg += 'Shift   : ' + shiftVal + '\n';
+    }
     msg += 'Peran   : ' + getRoleLabel() + '\n';
     var anggota = [];
     document.querySelectorAll('#memberContainer input[type="text"]').forEach(function (i) { if (i.value.trim()) anggota.push(i.value.trim()); });
     msg += '\n' + DIVIDER + '\n*ANGGOTA TIM*\n' + (anggota.length ? anggota.map(function (n, i) { return (i + 1) + '. ' + n; }).join('\n') + '\n' : '- (tidak ada)\n');
-
     if (role === 'KATIM') {
         msg += '\n' + DIVIDER + '\n*JOB DESK PETUGAS*\n'; var adaJob = false;
         document.querySelectorAll('#perawatContainer .job-box').forEach(function (box) {
@@ -1284,17 +1591,14 @@ function buildReportMessage() {
     return msg;
 }
 
-// Fungsi untuk generate HTML Tabel Laporan (digunakan di PDF & Word)
 function generateHTMLReport() {
     var role = getRole();
     var html = '';
     html += '<div style="margin-bottom: 15px;"><b>Tanggal:</b> ' + formatTanggalID(document.getElementById('tanggal1').value) + '<br><b>Tim:</b> ' + document.getElementById('tim1').value + '<br><b>Peran:</b> ' + getRoleLabel() + '</div>';
-    
     html += '<h3 style="border-bottom: 1px solid #000; padding-bottom: 5px;">Anggota Tim</h3>';
     var anggota = [];
     document.querySelectorAll('#memberContainer input[type="text"]').forEach(function (i) { if (i.value.trim()) anggota.push(i.value.trim()); });
     html += '<p>' + (anggota.length ? anggota.join(', ') : '-') + '</p>';
-
     if (role === 'KATIM') {
         html += '<h3 style="border-bottom: 1px solid #000; padding-bottom: 5px;">Job Desk Petugas</h3>';
         document.querySelectorAll('#perawatContainer .job-box').forEach(function (box) {
@@ -1312,15 +1616,14 @@ function generateHTMLReport() {
         html += '<h3 style="border-bottom: 1px solid #000; padding-bottom: 5px;">Rencana Tindakan Umum</h3>';
         html += '<p style="white-space: pre-wrap;">' + escapeHtml(document.getElementById('rencanaTindakan').value.trim() || '-') + '</p>';
     } else {
-        // Monitoring Table
         html += '<h3 style="border-bottom: 1px solid #000; padding-bottom: 5px;">Monitoring</h3>';
         var rows = getMonitoringRows();
         if (rows.length > 0) {
-            html += '<table class="print-table"><thead><tr><th>Bed</th><th>Nama</th><th>JK</th><th>TD Pre</th><th>TD Intra</th><th>TD Post</th><th>Goldar</th><th>TB</th><th>BB</th><th>Akses</th><th>Dialyzer</th><th>UFG</th><th>QB</th><th>QD</th><th>Heparin</th><th>EPO</th><th>Kt/V</th><th>Transfusi</th><th>Keterangan</th><th>Penyerah</th><th>Penerima</th></tr></thead><tbody>';
+            html += '<table class="print-table"><thead><tr><th>Bed</th><th>Nama</th><th>JK</th><th>TD Pre</th><th>TD Intra</th><th>TD Post</th><th>Goldar</th><th>TB</th><th>BB</th><th>Akses</th><th>Dialyzer</th><th>Time HD</th><th>UFG</th><th>QB</th><th>QD</th><th>Heparin</th><th>EPO/FE</th><th>Kt/V</th><th>HB/Trans lb</th><th>Assesment</th></tr></thead><tbody>';
             rows.forEach(function(f) {
                 html += '<tr>';
-                for(var i=0; i<21; i++) {
-                    html += '<td>' + (i === 18 ? escapeHtml(f[i] || '-').replace(/\n/g, '<br>') : escapeHtml(f[i] || '-')) + '</td>';
+                for(var i=0; i<20; i++) {
+                    html += '<td>' + (i === 19 ? escapeHtml(f[i] || '-').replace(/\n/g, '<br>') : escapeHtml(f[i] || '-')) + '</td>';
                 }
                 html += '</tr>';
             });
@@ -1328,7 +1631,6 @@ function generateHTMLReport() {
         } else {
             html += '<p>Tidak ada data monitoring.</p>';
         }
-
         html += '<h3 style="border-bottom: 1px solid #000; padding-bottom: 5px;">Masalah & Inventaris</h3>';
         html += '<ul style="list-style: none; padding: 0; font-size: 11px;">';
         html += '<li><b>Masalah Pasien</b>: ' + escapeHtml(document.getElementById('masalahPasien').value.trim() || '-') + '</li>';
@@ -1339,10 +1641,8 @@ function generateHTMLReport() {
         html += '<li><b>BOR / Bed Kosong</b>: ' + escapeHtml(document.getElementById('sisaBed').value.trim() || '-') + '</li>';
         html += '</ul>';
     }
-    
     html += '<h3 style="border-bottom: 1px solid #000; padding-bottom: 5px;">Pelapor</h3>';
     html += '<p><b>Nama:</b> ' + escapeHtml(document.getElementById('pengirim1').value.trim()) + '</p>';
-    
     return html;
 }
 
@@ -1355,10 +1655,8 @@ function kirimWA() {
         var hasPatientData = getMonitoringRows().some(function(r) { return r[1] !== ''; });
         if (hasPatientData && !monitoringSheetSaved) { alert('⚠️ PERHATIAN!\nData Monitoring belum disimpan ke Sheet.\nHarap klik tombol "Simpan ke Sheet" terlebih dahulu.'); document.getElementById('secPasien').scrollIntoView({ behavior: 'smooth' }); return; }
     }
-    
     var waSig = '\n\n*Penanggung Jawab,*\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n*WAHYU WULANDARI, S.Kep. Ners*\nNIP. 198102202008012009';
     currentReportMessage = buildReportMessage() + waSig;
-
     document.getElementById('modalTitle').textContent = getReportTitle();
     document.getElementById('modalMessage').textContent = currentReportMessage;
     document.getElementById('reportModal').style.display = 'flex';
@@ -1370,90 +1668,17 @@ function sendReportWA() {
 }
 document.getElementById('reportModal').addEventListener('click', function (e) { if (e.target === this) closeReportModal(); });
 
-// === FUNGSI CETAK PDF DENGAN PRATINJAU ===
-function cetakPDF() {
-    var pengirim = document.getElementById('pengirim1').value.trim();
-    if (!pengirim) { alert('⚠️ Nama Pelapor wajib diisi!'); return; }
-
-    var title = getReportTitle();
-    var content = generateHTMLReport();
-
-    // Update area cetak yang akan dibaca oleh html2pdf
-    document.getElementById('printTitle').textContent = title;
-    document.getElementById('printContentHTML').innerHTML = content;
-
-    // Update tampilan di dalam modal pratinjau
-    document.getElementById('pdfPreviewTitle').textContent = title;
-    document.getElementById('pdfPreviewContent').innerHTML = content;
-
-    // Tampilkan modal pratinjau
-    document.getElementById('pdfModal').style.display = 'flex';
-}
-
-function closePdfModal() {
-    document.getElementById('pdfModal').style.display = 'none';
-}
-
-function triggerPrint() {
-    var printArea = document.getElementById('printArea');
-    var opt = {
-        margin:       [10, 10, 10, 10],
-        filename:     getReportTitle().replace(/[^a-z0-9]+/gi, '_') + '.pdf',
-        image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true, allowTaint: false, backgroundColor: '#ffffff' },
-        jsPDF:        { unit: 'mm', format: 'legal', orientation: 'portrait' } // FOLIO/LEGAL PORTRAIT
-    };
-
-    closePdfModal();
-
-    printArea.style.position = 'absolute';
-    printArea.style.left = '-9999px';
-    printArea.style.top = '0';
-    printArea.style.display = 'block';
-
-    // Pastikan gambar TTD sudah ter-load
-    var images = printArea.querySelectorAll('img');
-    var promises = [];
-    images.forEach(function(img) {
-        if (!img.complete && img.src) {
-            promises.push(new Promise(function(resolve) {
-                img.onload = resolve;
-                img.onerror = resolve;
-            }));
-        }
-    });
-
-    Promise.all(promises).then(function() {
-        html2pdf().set(opt).from(printArea).save().then(function() {
-            printArea.style.display = 'none';
-            printArea.style.position = '';
-            printArea.style.left = '';
-        }).catch(function(err) {
-            alert('Gagal membuat PDF: ' + err);
-            printArea.style.display = 'none';
-            printArea.style.position = '';
-            printArea.style.left = '';
-        });
-    });
-}
-
-// === FUNGSI EXPORT WORD ===
 async function exportWord() {
     var pengirim = document.getElementById('pengirim1').value.trim();
     if (!pengirim) { alert('⚠️ Nama Pelapor wajib diisi!'); return; }
-
     var title = getReportTitle();
     var content = generateHTMLReport();
-    
-    // Ambil TTD sebagai base64
     var ttdSrc = 'tanda.png';
     var ttdImg = document.querySelector('#printArea img');
     if (ttdImg && ttdImg.src) {
         try {
-            // Jika sudah base64 dari preload, gunakan langsung
-            if (ttdImg.src.startsWith('data:')) {
-                ttdSrc = ttdImg.src;
-            } else {
+            if (ttdImg.src.startsWith('data:')) { ttdSrc = ttdImg.src; } 
+            else {
                 var canvas = document.createElement("canvas");
                 canvas.width = ttdImg.naturalWidth || 200;
                 canvas.height = ttdImg.naturalHeight || 100;
@@ -1463,9 +1688,7 @@ async function exportWord() {
             }
         } catch(e) { console.warn("TTD base64 gagal:", e); }
     }
-    
     var ttdHtml = '<div style="margin-top: 60px; text-align: right; width: 100%;"><div style="display: inline-block; text-align: center;"><p style="margin:0; font-size: 12px;">Penanggung Jawab,</p><img src="' + ttdSrc + '" style="height: 80px; object-fit: contain; margin: 0 auto; display: block;"><p style="margin:0; font-weight: bold; text-decoration: underline;">Wahyu Wulandari, S.Kep. Ners</p><p style="margin:0; font-size: 11px;">NIP. 198102202008012009</p></div></div>';
-    
     var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + title + '</title>';
     html += '<style>';
     html += '@page Section1 { size: 8.5in 14in; margin: 0.5in 0.5in 0.5in 0.5in; mso-page-orientation: portrait; }';
@@ -1479,10 +1702,7 @@ async function exportWord() {
     html += content;
     html += ttdHtml;
     html += '</div></body></html>';
-    
-    var blob = new Blob(['\ufeff', html], {
-        type: 'application/msword'
-    });
+    var blob = new Blob(['\ufeff', html], { type: 'application/msword' });
     var url = URL.createObjectURL(blob);
     var link = document.createElement('a');
     link.href = url;
@@ -1490,20 +1710,12 @@ async function exportWord() {
     link.click();
 }
 
-async function uploadToDrive() {
-    if (!document.getElementById('pengirim1').value.trim()) { alert('⚠️ Nama Pelapor wajib diisi!'); return; }
-    alert('📄 Pratinjau PDF akan dibuka.\nDari sana, silakan klik tombol "Cetak / Simpan sebagai PDF" untuk menyimpan file, lalu upload ke Google Drive Anda.');
-    cetakPDF();
-}
-
 function resetData() {
     if (!confirm('⚠️ Yakin ingin mengreset SEMUA data laporan?\nTindakan ini tidak bisa dibatalkan.')) return;
     document.getElementById('memberContainer').innerHTML = ''; document.getElementById('perawatContainer').innerHTML = ''; document.getElementById('monitoringBody').innerHTML = '';
     memberCount = 0; perawatCount = 0; monitoringSheetSaved = false;
     tambahAnggota(false); tambahPerawat();
-    for (var i = 0; i < 15; i++) {
-        addMonitorRow(false);
-    }
+    for (var i = 0; i < 5; i++) { addMonitorRow(false); }
     document.getElementById('rencanaTindakan').value = ''; document.getElementById('namaPadatkarya').value = '';
     document.querySelectorAll('#padatkaryaBox input[type="checkbox"]').forEach(function (c) { c.checked = false; });
     document.getElementById('masalahPasien').value = ''; document.getElementById('masalahMesin').value = '';
@@ -1531,7 +1743,7 @@ async function searchFastTrack() {
         var url = MONITORING_API_URL + '?action=getMutu&startDate=' + encodeURIComponent(startStr) + '&endDate=' + encodeURIComponent(endStr) + '&t=' + Date.now();
         var res = await fetch(url, { method: 'GET', cache: 'no-store' }); var j = await res.json();
         if (j.status !== 'success') throw new Error(j.message || 'API mengembalikan status error');
-        analitikData = await buildAnalitikFromAPI(j.data, startStr, endStr); renderAnalitik(analitikData); document.getElementById('analitikActions').style.display = 'grid'; return;
+        analitikData = buildAnalitikFromAPI(j.data, startStr, endStr); renderAnalitik(analitikData); document.getElementById('analitikActions').style.display = 'grid'; return;
     } catch (e1) { errAPI = e1; }
     try {
         var loaded = await fetchSheetCSV(REKAP_SHEET_ID, REKAP_GID); var rows = parseCSV(loaded.text);
@@ -1540,58 +1752,18 @@ async function searchFastTrack() {
     } catch (e2) { resultDiv.innerHTML = '<div class="stat-loading">❌ Gagal memuat data.<br><br><b>1) Apps Script API:</b> ' + escapeHtml(errAPI ? errAPI.message : '-') + '<br><b>2) CSV langsung:</b> ' + escapeHtml(e2.message) + '<br><br>Pastikan <b>Code.gs baru sudah di-deploy ulang</b> (Deploy → Manage deployments → Edit → Version: New version) dan akses "Anyone".</div>'; }
 }
 
-async function buildAnalitikFromAPI(d, startStr, endStr) {
+function buildAnalitikFromAPI(d, startStr, endStr) {
     var S = d.shift || {};
-    [1, 2, 3, 0].forEach(function (n) { 
-        if (!S[n]) S[n] = { pasien: 0, laki: 0, perempuan: 0, transfusi: 0, akses: {}, anak: 0, dewasa: 0 }; 
-        AKSES_KEYS.forEach(function (k) { if (!S[n].akses) S[n].akses = {}; if (S[n].akses[k] === undefined) S[n].akses[k] = 0; }); 
-        if (S[n].anak === undefined) S[n].anak = 0;
-        if (S[n].dewasa === undefined) S[n].dewasa = 0;
-    });
+    [1, 2, 3, 0].forEach(function (n) { if (!S[n]) S[n] = { pasien: 0, laki: 0, perempuan: 0, transfusi: 0, anak: 0, dewasa: 0, akses: {} }; if (S[n].anak === undefined) S[n].anak = 0; if (S[n].dewasa === undefined) S[n].dewasa = 0; AKSES_KEYS.forEach(function (k) { if (!S[n].akses) S[n].akses = {}; if (S[n].akses[k] === undefined) S[n].akses[k] = 0; }); });
     var ktv = d.ktv || { hi: 0, lo: 0, valid: 0 }; var total = d.total || 0; var diag = d.diag || {};
-
-    // === FALLBACK: Jika API tidak menyediakan data Anak/Dewasa, ambil raw monitoring & hitung dari nama ===
-    var adaAnakDewasa = false;
-    [1, 2, 3, 0].forEach(function (n) { if (S[n].anak > 0 || S[n].dewasa > 0) adaAnakDewasa = true; });
-    var anakDewasaSource = 'API getMutu';
-    if (!adaAnakDewasa && total > 0) {
-        try {
-            var rawUrl = MONITORING_API_URL + '?action=getRawMonitoring&t=' + Date.now();
-            var rawRes = await fetch(rawUrl, { cache: 'no-store' });
-            var rawJ = await rawRes.json();
-            if (rawJ.status === 'success' && rawJ.data && rawJ.data.length) {
-                var rawRows = rawJ.data;
-                var rawHeaderIdx = detectHeaderRow(rawRows);
-                var rawHeaders = rawRows[rawHeaderIdx] || [];
-                var rcTgl = findCol(rawHeaders, ['tanggal', 'tgl', 'date', 'timestamp']);
-                var rcNama = findCol(rawHeaders, ['nama', 'pasien']);
-                var rcShift = findCol(rawHeaders, ['shift']);
-                var dStart = new Date(startStr + 'T00:00:00');
-                var dEnd = new Date(endStr + 'T23:59:59');
-                for (var i = rawHeaderIdx + 1; i < rawRows.length; i++) {
-                    var rr = rawRows[i]; if (!rr || !rr.length) continue;
-                    var nm = rcNama >= 0 ? String(rr[rcNama] || '').trim() : '';
-                    if (!nm) continue;
-                    var dt = rcTgl >= 0 ? parseSheetDate(rr[rcTgl]) : null;
-                    if (rcTgl >= 0 && (!dt || dt < dStart || dt > dEnd)) continue;
-                    var sh2 = rcShift >= 0 ? parseShift(rr[rcShift]) : 0;
-                    var nmUpper = nm.toUpperCase();
-                    if (nmUpper.indexOf('AN.') === 0) { S[sh2].anak++; } else { S[sh2].dewasa++; }
-                }
-                anakDewasaSource = 'Raw Monitoring (dihitung di client)';
-            }
-        } catch (eRaw) { anakDewasaSource = 'Gagal fetch raw: ' + eRaw.message; }
-    }
-
-    var text = susunTeksMutu({ S: S, total: total, ktv: ktv, startStr: startStr, endStr: endStr });
+    var totalAnak = d.anak || 0; var totalDewasa = d.dewasa || 0;
+    if (!totalAnak && !totalDewasa) { totalAnak = 0; totalDewasa = 0; [1, 2, 3, 0].forEach(function (n) { totalAnak += (S[n] ? S[n].anak : 0); totalDewasa += (S[n] ? S[n].dewasa : 0); }); }
+    var text = susunTeksMutu({ S: S, total: total, ktv: ktv, startStr: startStr, endStr: endStr, anakTotal: totalAnak, dewasaTotal: totalDewasa });
     var dateRangeText = diag.dateRange ? (diag.dateRange[0] + ' s/d ' + diag.dateRange[1]) : 'tidak ada tanggal yang terbaca';
-    var totAnak = 0, totDewasa = 0; [1, 2, 3, 0].forEach(function (n) { totAnak += (S[n] ? S[n].anak : 0); totDewasa += (S[n] ? S[n].dewasa : 0); });
     var diagText = 'Sumber data  : Apps Script API (action=getMutu)\nHeader sheet : ' + (diag.headerDetected || '-') + '\nTotal baris data : ' + (diag.totalRows || 0) + '\n';
     if (diag.cols) { var ci = function (i) { return i >= 0 ? 'kolom ' + (i + 1) : 'TIDAK DITEMUKAN'; }; diagText += 'Tanggal=' + ci(diag.cols.tanggal) + ' | Shift=' + ci(diag.cols.shift) + ' | Nama=' + ci(diag.cols.nama) + '\nJK=' + ci(diag.cols.jk) + ' | Akses=' + ci(diag.cols.akses) + ' | Kt/V=' + ci(diag.cols.ktv) + ' | Transfusi=' + ci(diag.cols.transfusi) + '\n'; }
-    diagText += 'Sumber Anak/Dewasa : ' + anakDewasaSource + '\n';
-    diagText += 'Total Anak (awalan AN.) : ' + totAnak + ' | Total Dewasa : ' + totDewasa + '\n';
-    diagText += 'Rentang tanggal di data : ' + dateRangeText + '\nBaris di luar rentang pilihan : ' + (diag.rowsOutsideRange || 0) + '\nBaris sesuai rentang : ' + total;
-    return { total: total, unique: 0, ktvHi: ktv.hi, ktvLo: ktv.lo, ktvValid: ktv.valid, transfusiTotal: (S[1].transfusi + S[2].transfusi + S[3].transfusi + S[0].transfusi), anakTotal: totAnak, dewasaTotal: totDewasa, filteredCount: total, dateRangeText: dateRangeText, text: text, diag: diagText };
+    diagText += 'Rentang tanggal di data : ' + dateRangeText + '\nBaris di luar rentang pilihan : ' + (diag.rowsOutsideRange || 0) + '\nBaris sesuai rentang : ' + total + '\nKategori Usia : Anak (AN.*) = ' + totalAnak + ' | Dewasa = ' + totalDewasa;
+    return { total: total, unique: 0, ktvHi: ktv.hi, ktvLo: ktv.lo, ktvValid: ktv.valid, transfusiTotal: (S[1].transfusi + S[2].transfusi + S[3].transfusi + S[0].transfusi), anakTotal: totalAnak, dewasaTotal: totalDewasa, filteredCount: total, dateRangeText: dateRangeText, text: text, diag: diagText };
 }
 
 function detectHeaderRow(rows) {
@@ -1603,55 +1775,48 @@ function findCol(headers, keywords) { for (var i = 0; i < headers.length; i++) {
 function parseShift(v) { var m = String(v || '').match(/(\d)/); if (!m) return 0; var n = parseInt(m[1], 10); return (n >= 1 && n <= 3) ? n : 0; }
 function normJK(v) { var s = String(v || '').toLowerCase().trim(); if (!s) return ''; if (s.indexOf('laki') !== -1 || s.indexOf('pria') !== -1 || s.indexOf('male') !== -1) return 'L'; if (s.indexOf('perempuan') !== -1 || s.indexOf('wanita') !== -1 || s.indexOf('female') !== -1) return 'P'; var c = s.charAt(0); if (c === 'l' || c === 'm') return 'L'; if (c === 'p' || c === 'f' || c === 'w') return 'P'; return ''; }
 function normAkses(v) { var s = String(v || '').toLowerCase().trim(); if (!s || s === '-' || s === '—') return ''; if (s.indexOf('temp') !== -1) return 'CVC/CDL Temporer'; if (s.indexOf('tun') !== -1 || s.indexOf('perman') !== -1 || s.indexOf('semi') !== -1) return 'CVC/CDL Permanen (Tunnel)'; if (s.indexOf('av') !== -1 || s.indexOf('shunt') !== -1 || s.indexOf('fist') !== -1 || s.indexOf('sunt') !== -1) return 'AV-Shunt'; if (s.indexOf('manual') !== -1) return 'Manual'; return 'Lainnya'; }
-function isTransfusi(v) { var s = String(v || '').toLowerCase().trim(); if (!s || s === '-' || s === '—' || s === 'tidak' || s === 'no' || s === 'belum' || s === 'tanpa' || s === '0' || s === 'false') return false; return true; }
+function isTransfusi(v) { var s = String(v || '').toLowerCase().trim(); if (!s || s === '-' || s === '—') return false; return s.indexOf('trans') !== -1; }
 
 function analyzeRowsCSV(rows, startStr, endStr, sourceLabel) {
     var headerIdx = detectHeaderRow(rows); var headers = rows[headerIdx] || [];
     var cTgl = findCol(headers, ['tanggal', 'timestamp', 'tgl', 'date']); var cNama = findCol(headers, ['nama', 'pasien']); var cShift = findCol(headers, ['shift']);
-    var cJK = findCol(headers, ['jenis kelamin', 'kelamin', 'jk', 'gender', 'sex']); var cAkses = findCol(headers, ['akses', 'vaskular']); var cKtV = findCol(headers, ['kt/v', 'ktv', 'kt']); var cTrans = findCol(headers, ['transfusi']);
+    var cJK = findCol(headers, ['jenis kelamin', 'kelamin', 'jk', 'gender', 'sex']); var cAkses = findCol(headers, ['akses', 'vaskular']); var cKtV = findCol(headers, ['kt/v', 'ktv', 'kt']); var cTrans = findCol(headers, ['hb/trans lb', 'hb/trans', 'transfusi']);
     var start = new Date(startStr + 'T00:00:00'); var end = new Date(endStr + 'T23:59:59');
-    var S = {}; [1, 2, 3, 0].forEach(function (n) { S[n] = { pasien: 0, laki: 0, perempuan: 0, transfusi: 0, akses: {}, anak: 0, dewasa: 0 }; AKSES_KEYS.forEach(function (k) { S[n].akses[k] = 0; }); });
-    var ktv = { hi: 0, lo: 0, valid: 0 }; var uniqueNames = {}, total = 0, minD = null, maxD = null, unparsed = 0, dataRows = 0;
+    var S = {}; [1, 2, 3, 0].forEach(function (n) { S[n] = { pasien: 0, laki: 0, perempuan: 0, transfusi: 0, anak: 0, dewasa: 0, akses: {} }; AKSES_KEYS.forEach(function (k) { S[n].akses[k] = 0; }); });
+    var ktv = { hi: 0, lo: 0, valid: 0 }; var uniqueNames = {}, total = 0, minD = null, maxD = null, unparsed = 0, dataRows = 0, totalAnak = 0, totalDewasa = 0;
     for (var i = headerIdx + 1; i < rows.length; i++) {
         var r = rows[i]; if (!r || !r.length) continue; var nama = cNama >= 0 ? String(r[cNama] || '').trim() : ''; if (!nama) continue; dataRows++;
         var d = cTgl >= 0 ? parseSheetDate(r[cTgl]) : null; if (cTgl >= 0 && !d) unparsed++;
         if (d) { if (!minD || d < minD) minD = d; if (!maxD || d > maxD) maxD = d; } if (cTgl >= 0 && (!d || d < start || d > end)) continue;
         var sh = cShift >= 0 ? parseShift(r[cShift]) : 0; var b = S[sh]; b.pasien++; total++; uniqueNames[nama.toLowerCase()] = nama;
+        // Klasifikasi ANAK / DEWASA berdasarkan nama pasien
+        if (nama.toUpperCase().indexOf('AN.') === 0) { b.anak++; totalAnak++; } else { b.dewasa++; totalDewasa++; }
         var jk = cJK >= 0 ? normJK(r[cJK]) : ''; if (jk === 'L') b.laki++; else if (jk === 'P') b.perempuan++;
         if (cTrans >= 0 && isTransfusi(r[cTrans])) b.transfusi++; var ak = cAkses >= 0 ? normAkses(r[cAkses]) : ''; if (ak) b.akses[ak]++;
         if (cKtV >= 0) { var kv = parseFloat(String(r[cKtV] || '').replace(',', '.').replace(/[^0-9.]/g, '')); if (!isNaN(kv) && kv > 0) { ktv.valid++; if (kv >= 1.4) ktv.hi++; else ktv.lo++; } }
-        // === KLASIFIKASI ANAK / DEWASA berdasarkan awalan "AN." pada nama ===
-        var namaUpper = nama.toUpperCase();
-        if (namaUpper.indexOf('AN.') === 0) { b.anak++; } else { b.dewasa++; }
     }
-    var text = susunTeksMutu({ S: S, total: total, ktv: ktv, startStr: startStr, endStr: endStr });
+    var text = susunTeksMutu({ S: S, total: total, ktv: ktv, startStr: startStr, endStr: endStr, anakTotal: totalAnak, dewasaTotal: totalDewasa });
     var dateRangeText = minD ? (getLocalISODate(minD) + ' s/d ' + getLocalISODate(maxD)) : 'tidak ada tanggal yang terbaca';
     var ci = function (i) { return i >= 0 ? 'kolom ' + (i + 1) + ' ("' + String(headers[i] || '').trim() + '")' : 'TIDAK DITEMUKAN'; };
-    var totAnak = 0, totDewasa = 0; [1, 2, 3, 0].forEach(function (n) { totAnak += S[n].anak; totDewasa += S[n].dewasa; });
-    var diagText = 'Sumber data : CSV langsung (' + sourceLabel + ')\nHeader di baris ke-' + (headerIdx + 1) + ' : ' + headers.join(' | ') + '\nBaris data berisi nama : ' + dataRows + ' | Tanggal gagal dibaca : ' + unparsed + '\nTanggal=' + ci(cTgl) + ' | Shift=' + ci(cShift) + ' | Nama=' + ci(cNama) + ' | JK=' + ci(cJK) + '\nAkses=' + ci(cAkses) + ' | Kt/V=' + ci(cKtV) + ' | Transfusi=' + ci(cTrans) + '\nSumber Anak/Dewasa : CSV (dihitung dari kolom Nama)\nTotal Anak (awalan AN.) : ' + totAnak + ' | Total Dewasa : ' + totDewasa + '\nRentang tanggal di data : ' + dateRangeText + '\nBaris sesuai rentang : ' + total;
-    return { total: total, unique: 0, ktvHi: ktv.hi, ktvLo: ktv.lo, ktvValid: ktv.valid, transfusiTotal: (S[1].transfusi + S[2].transfusi + S[3].transfusi + S[0].transfusi), anakTotal: totAnak, dewasaTotal: totDewasa, filteredCount: total, dateRangeText: dateRangeText, text: text, diag: diagText };
+    var diagText = 'Sumber data : CSV langsung (' + sourceLabel + ')\nHeader di baris ke-' + (headerIdx + 1) + ' : ' + headers.join(' | ') + '\nBaris data berisi nama : ' + dataRows + ' | Tanggal gagal dibaca : ' + unparsed + '\nTanggal=' + ci(cTgl) + ' | Shift=' + ci(cShift) + ' | Nama=' + ci(cNama) + ' | JK=' + ci(cJK) + '\nAkses=' + ci(cAkses) + ' | Kt/V=' + ci(cKtV) + ' | Transfusi=' + ci(cTrans) + '\nRentang tanggal di data : ' + dateRangeText + '\nBaris sesuai rentang : ' + total + '\nKategori Usia : Anak (AN.*) = ' + totalAnak + ' | Dewasa = ' + totalDewasa;
+    return { total: total, unique: 0, ktvHi: ktv.hi, ktvLo: ktv.lo, ktvValid: ktv.valid, transfusiTotal: (S[1].transfusi + S[2].transfusi + S[3].transfusi + S[0].transfusi), anakTotal: totalAnak, dewasaTotal: totalDewasa, filteredCount: total, dateRangeText: dateRangeText, text: text, diag: diagText };
 }
 
 function susunTeksMutu(agg) {
-    var S = agg.S, total = agg.total, ktv = agg.ktv; var totTrans = 0, totAnak = 0, totDewasa = 0; 
-    [1, 2, 3, 0].forEach(function (n) { 
-        if (!S[n]) S[n] = { pasien: 0, laki: 0, perempuan: 0, transfusi: 0, akses: {}, anak: 0, dewasa: 0 };
-        if (S[n].anak === undefined) S[n].anak = 0;
-        if (S[n].dewasa === undefined) S[n].dewasa = 0;
-        totTrans += (S[n] ? S[n].transfusi : 0); 
-        totAnak += (S[n] ? S[n].anak : 0); 
-        totDewasa += (S[n] ? S[n].dewasa : 0); 
-    }); var MAX_BED_PER_SHIFT = 29;
+    var S = agg.S, total = agg.total, ktv = agg.ktv; var totTrans = 0; [1, 2, 3, 0].forEach(function (n) { totTrans += (S[n] ? S[n].transfusi : 0); }); var MAX_BED_PER_SHIFT = 29;
+    var totalAnak = agg.anakTotal || 0, totalDewasa = agg.dewasaTotal || 0;
+    if (!totalAnak && !totalDewasa) { [1, 2, 3, 0].forEach(function (n) { if (S[n]) { totalAnak += (S[n].anak || 0); totalDewasa += (S[n].dewasa || 0); } }); }
     var text = '*LAPORAN MUTU HEMODIALISIS*\n' + DIVIDER + '\nPeriode : ' + formatTanggalID(agg.startStr) + ' s/d ' + formatTanggalID(agg.endStr) + '\nTotal   : ' + total + ' pasien-tindakan\n';
     text += '\n' + DIVIDER + '\n*JUMLAH PASIEN & TINDAKAN HD PER SHIFT*\n';
     [1, 2, 3].forEach(function (n) { text += '• Shift ' + n + ' : ' + S[n].pasien + ' pasien — Tindakan HD: ' + S[n].pasien + '\n'; });
     if (S[0] && S[0].pasien > 0) text += '• Tanpa data shift : ' + S[0].pasien + ' pasien\n';
     text += '• TOTAL : ' + total + ' pasien\n';
-    text += '\n' + DIVIDER + '\n*PASIEN ANAK & DEWASA*\n';
-    text += 'Kriteria: Anak = nama berawalan "AN." | Dewasa = tanpa awalan "AN."\n\n';
-    [1, 2, 3].forEach(function (n) { var b = S[n]; text += '*Shift ' + n + ' (Total ' + b.pasien + ' pasien):*\n  • Anak : ' + b.anak + '\n  • Dewasa : ' + b.dewasa + '\n'; });
-    if (S[0] && S[0].pasien > 0) text += '*Tanpa data shift :*\n  • Anak : ' + S[0].anak + '\n  • Dewasa : ' + S[0].dewasa + '\n';
-    text += '\n• TOTAL Anak : ' + totAnak + ' pasien\n• TOTAL Dewasa : ' + totDewasa + ' pasien\n';
+    text += '\n' + DIVIDER + '\n*KATEGORI USIA (ANAK / DEWASA)*\n';
+    text += 'Klasifikasi: nama berawalan "AN." = Anak, selainnya = Dewasa\n';
+    text += '• Anak   : ' + totalAnak + ' pasien\n';
+    text += '• Dewasa : ' + totalDewasa + ' pasien\n';
+    text += '• TOTAL  : ' + (totalAnak + totalDewasa) + ' pasien\n';
+    [1, 2, 3].forEach(function (n) { var b = S[n]; text += '*Shift ' + n + ' (Total ' + b.pasien + ' pasien):*\n  • Anak : ' + (b.anak || 0) + '\n  • Dewasa : ' + (b.dewasa || 0) + '\n'; });
     text += '\n' + DIVIDER + '\n*AKSES VASKULAR PER SHIFT*\n';
     [1, 2, 3].forEach(function (n) { var b = S[n]; text += '*Shift ' + n + ' (Total ' + b.pasien + ' pasien):*\n'; AKSES_KEYS.forEach(function (k) { if (k === 'Lainnya' && !b.akses[k]) return; text += '  • ' + k + ' : ' + b.akses[k] + '\n'; }); });
     text += '\n' + DIVIDER + '\n*KUALITAS DIALISIS (Kt/V)*\n• Kt/V ≥ 1,4 : ' + ktv.hi + ' orang\n• Kt/V < 1,4 : ' + ktv.lo + ' orang\n• Terdata Kt/V : ' + ktv.valid + ' dari ' + total + ' pasien-tindakan\n';
@@ -1669,18 +1834,11 @@ function susunTeksMutu(agg) {
 function renderAnalitik(d) {
     var el = document.getElementById('fastTrackResult'); var html = '';
     if (d.filteredCount === 0) { html += '<div class="warn-box">⚠️ <b>0 baris cocok dengan rentang tanggal yang dipilih.</b><br>Rentang tanggal yang terdeteksi di sheet: <b>' + escapeHtml(d.dateRangeText) + '</b>.<br>Sesuaikan Tanggal Awal/Akhir, atau buka <b>Diagnostik Data</b> di bawah.</div>'; }
-    html += '<div class="stat-grid">';
-    html += '<div class="stat-card"><div class="stat-value">' + d.total + '</div><div class="stat-label">Total Pasien &amp; Tindakan HD</div></div>';
-    html += '<div class="stat-card" style="background: linear-gradient(135deg, #f59e0b 0%, #f97316 50%, #ea580c 100%);"><div class="stat-value">' + (d.anakTotal || 0) + '</div><div class="stat-label">Pasien Anak (awalan AN.)</div></div>';
-    html += '<div class="stat-card" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 50%, #4338ca 100%);"><div class="stat-value">' + (d.dewasaTotal || 0) + '</div><div class="stat-label">Pasien Dewasa</div></div>';
-    html += '<div class="stat-card"><div class="stat-value">' + d.ktvHi + '</div><div class="stat-label">Kt/V ≥ 1,4 (Orang)</div></div>';
-    html += '<div class="stat-card"><div class="stat-value">' + d.ktvLo + '</div><div class="stat-label">Kt/V &lt; 1,4 (Orang)</div></div>';
-    html += '<div class="stat-card"><div class="stat-value">' + d.transfusiTotal + '</div><div class="stat-label">Transfusi Darah (Pasien)</div></div>';
-    html += '</div><div class="analitik-detail"><pre class="mutu-text"></pre></div><details class="diag-box"><summary>🔍 Diagnostik Data (klik untuk detail pembacaan sheet)</summary><pre class="diag-text"></pre></details>';
+    html += '<div class="stat-grid"><div class="stat-card"><div class="stat-value">' + d.total + '</div><div class="stat-label">Total Pasien &amp; Tindakan HD</div></div><div class="stat-card"><div class="stat-value">' + d.ktvHi + '</div><div class="stat-label">Kt/V ≥ 1,4 (Orang)</div></div><div class="stat-card"><div class="stat-value">' + d.ktvLo + '</div><div class="stat-label">Kt/V &lt; 1,4 (Orang)</div></div><div class="stat-card"><div class="stat-value">' + d.transfusiTotal + '</div><div class="stat-label">Transfusi Darah (Pasien)</div></div><div class="stat-card" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);"><div class="stat-value">' + (d.anakTotal || 0) + '</div><div class="stat-label">Pasien Anak (AN.*)</div></div><div class="stat-card" style="background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);"><div class="stat-value">' + (d.dewasaTotal || 0) + '</div><div class="stat-label">Pasien Dewasa</div></div></div><div class="analitik-detail"><pre class="mutu-text"></pre></div><details class="diag-box"><summary>🔍 Diagnostik Data (klik untuk detail pembacaan sheet)</summary><pre class="diag-text"></pre></details>';
     el.innerHTML = html; el.querySelector('pre.mutu-text').textContent = d.text; el.querySelector('pre.diag-text').textContent = d.diag;
 }
 function shareAnalitikWA() { if (!analitikData) { alert('⚠️ Silakan analisis data terlebih dahulu!'); return; } var pengirim = document.getElementById('pengirim2').value.trim(); if (!pengirim) { alert('⚠️ Nama pengirim wajib diisi!'); return; } var msg = analitikData.text + '\n' + DIVIDER + '\n*PENGIRIM*\nNama: ' + pengirim + '\n' + DIVIDER; window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank'); }
-function isiPrintAreaAnalitik() { document.querySelector('#printArea h1').textContent = 'LAPORAN MUTU HEMODIALISIS'; document.getElementById('printContent').textContent = analitikData.text + '\n' + DIVIDER + '\nPengirim: ' + (document.getElementById('pengirim2').value.trim() || '-'); }
+function isiPrintAreaAnalitik() { document.querySelector('#printArea h1').textContent = 'LAPORAN MUTU HEMODIALISIS'; document.getElementById('printContentHTML').textContent = analitikData.text + '\n' + DIVIDER + '\nPengirim: ' + (document.getElementById('pengirim2').value.trim() || '-'); }
 function saveAnalitikPDF() { if (!analitikData) { alert('⚠️ Analisis data dulu!'); return; } isiPrintAreaAnalitik(); html2pdf().set({ margin: [10, 10, 10, 10], filename: 'LAPORAN_MUTU_HEMODIALISIS.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(document.getElementById('printArea')).save(); }
 function printAnalitik() { if (!analitikData) { alert('⚠️ Analisis data dulu!'); return; } isiPrintAreaAnalitik(); window.print(); }
 
@@ -1696,65 +1854,226 @@ var jadwalLoaded = false;
 function loadJadwal(force) { if (jadwalLoaded && !force) return; jadwalLoaded = true; var frame = document.getElementById('jadwalFrame'); var loading = document.getElementById('jadwalLoading'); loading.classList.remove('hidden'); frame.onload = function () { loading.classList.add('hidden'); }; frame.src = 'https://docs.google.com/spreadsheets/d/' + JADWAL_SHEET_ID + '/htmlembed?gid=' + JADWAL_GID + '&single=true'; }
 function toggleJadwalSize(btn) { var wrap = document.getElementById('scheduleWrap'); wrap.classList.toggle('expanded'); btn.innerHTML = wrap.classList.contains('expanded') ? '<i class="fa-solid fa-compress"></i> Perkecil' : '<i class="fa-solid fa-expand"></i> Perbesar'; }
 
+var SPECIAL_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQl3SyyUJJBCVRKZX7fswPbU02Bfnv_9f5jGdz5dWEpSR5GzGc0Fa4QSX9AXNuh5nLpys-LAMPZh5dj/pub?gid=0&single=true&output=csv";
+
 async function loadSpecialLinks() {
     var c = document.getElementById('specialListContainer');
+    if(!c) return;
     c.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 20px;">Memuat data dari server...</div>';
     try {
-        var res = await fetch(SPECIAL_API_URL + '?action=getSpecialLinks&t=' + Date.now(), { cache: 'no-store' });
-        var j = await res.json();
-        if (j.status === 'success') {
-            specialLinks = j.data || [];
-            renderSpecialLinks();
-        } else {
-            throw new Error(j.message || 'API Error');
+        var res = await fetch(SPECIAL_CSV_URL + '&t=' + Date.now(), { cache: 'no-store' });
+        var csvText = await res.text();
+        var rows = parseCSV(csvText);
+        if (rows.length < 2) {
+            c.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 20px;">Belum ada dokumen ditambahkan.</div>';
+            return;
         }
-    } catch (e) {
-        try {
-            var loaded = await fetchSheetCSV(SPECIAL_SHEET_ID, SPECIAL_GID);
-            var rows = parseCSV(loaded.text);
-            if (rows.length > 1) {
-                specialLinks = rows.slice(1).map(function(r) {
-                    return { id: r[3] || Date.now(), name: r[1], url: r[2] };
-                }).filter(l => l.name && l.url);
-                renderSpecialLinks();
-            } else {
-                c.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 20px;">Belum ada dokumen ditambahkan.</div>';
+        var headers = rows[0].map(function(h) { return String(h || '').toLowerCase().trim(); });
+        var cName = headers.findIndex(function(h) { return h.indexOf('nama') !== -1 || h.indexOf('judul') !== -1 || h.indexOf('name') !== -1; });
+        var cUrl = headers.findIndex(function(h) { return h.indexOf('url') !== -1 || h.indexOf('link') !== -1; });
+        if (cName === -1) cName = 1;
+        if (cUrl === -1) cUrl = 2;
+        specialLinks = [];
+        for (var i = 1; i < rows.length; i++) {
+            var r = rows[i];
+            if (!r || r.length < 2) continue;
+            var name = String(r[cName] || '').trim();
+            var url = String(r[cUrl] || '').trim();
+            if (name && url) {
+                if (!url.startsWith('http')) url = 'https://' + url;
+                specialLinks.push({ id: i, name: name, url: url });
             }
-        } catch (err) {
-            c.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 20px;">❌ Gagal memuat. Pastikan Web App Apps Script sudah di-deploy dengan akses <b>Anyone</b>.</div>';
         }
+        renderSpecialLinks();
+    } catch (err) {
+        c.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 20px;">❌ Gagal memuat data. Pastikan link CSV publik dan bisa diakses.</div>';
     }
 }
 
-async function addSpecialLink() {
-    var name = document.getElementById('specialName').value.trim(); var url = document.getElementById('specialUrl').value.trim();
-    if (!name || !url) { alert('Nama dan URL dokumen harus diisi!'); return; }
-    if (!url.startsWith('http')) url = 'https://' + url;
-    var newId = Date.now(); var newLink = { id: newId, name: name, url: url };
-    specialLinks.push(newLink); renderSpecialLinks();
-    document.getElementById('specialName').value = ''; document.getElementById('specialUrl').value = ''; document.getElementById('specialName').focus();
-    try {
-        await fetch(SPECIAL_API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'saveSpecialLink', id: String(newId), name: name, url: url }) });
-    } catch (e) { alert('❌ Gagal menyimpan ke server. Cek koneksi internet.'); }
-}
-
-async function deleteSpecialLink(id) {
-    if (!confirm('Hapus dokumen ini dari daftar?')) return;
-    specialLinks = specialLinks.filter(function(l) { return String(l.id) !== String(id); }); renderSpecialLinks();
-    try { await fetch(SPECIAL_API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'deleteSpecialLink', id: String(id) }) }); } catch (e) { }
-}
-
 function renderSpecialLinks() {
-    var c = document.getElementById('specialListContainer'); if (!c) return;
-    if (specialLinks.length === 0) { c.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 20px;">Belum ada dokumen ditambahkan.</div>'; return; }
+    var c = document.getElementById('specialListContainer'); 
+    if (!c) return;
+    if (specialLinks.length === 0) { 
+        c.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 20px;">Belum ada dokumen ditambahkan.</div>'; 
+        return; 
+    }
     c.innerHTML = specialLinks.map(function(l) {
         return '<a href="' + escapeHtml(l.url) + '" target="_blank" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.8); border: 1px solid var(--border-color); text-decoration: none; color: var(--text-main); box-shadow: 2px 2px 5px rgba(0,0,0,0.03);">' +
                '<span style="font-size: 1.2rem; color: var(--drive-blue);">📄</span><span style="flex: 1; font-weight: 700; font-size: 0.85rem;">' + escapeHtml(l.name) + '</span>' +
-               '<button style="background: none; border: none; color: var(--accent); cursor: pointer; font-size: 0.9rem; opacity: 0.5; padding: 4px;" onclick="event.preventDefault(); event.stopPropagation(); deleteSpecialLink(' + l.id + ')"><i class="fa-solid fa-trash"></i></button></a>';
+               '<i class="fa-solid fa-arrow-up-right-from-square" style="color: var(--secondary); font-size: 0.8rem;"></i></a>';
     }).join('');
 }
 
-// === PRELOAD TTD SEBAGAI BASE64 AGAR MUNCUL DI PDF & WORD ===
+async function searchPasienByParams() {
+    var dateVal = document.getElementById('searchPasienDate').value;
+    var shifts = Array.from(document.querySelectorAll('#searchShiftGroup input:checked')).map(el => el.value);
+    var tims = Array.from(document.querySelectorAll('#searchTimGroup input:checked')).map(el => el.value);
+    var resultDiv = document.getElementById('searchPasienResult');
+    resultDiv.innerHTML = '<div class="stat-loading">⏳ Mengambil data dari sheet DATABASE...</div>';
+    try {
+        var res = await fetch(SEARCH_PASIEN_CSV_URL + '&t=' + Date.now(), { cache: 'no-store' });
+        var csvText = await res.text();
+        var rows = parseCSV(csvText);
+        if (rows.length < 2) {
+            resultDiv.innerHTML = '<div class="stat-loading">❌ Data tidak ditemukan atau sheet kosong. Pastikan sheet "DATABASE" sudah dipublikasikan sebagai CSV.</div>';
+            return;
+        }
+        var headers = rows[0].map(h => String(h || '').toLowerCase().trim());
+        var cTgl = findCol(headers, ['tanggal', 'timestamp', 'tgl', 'date']);
+        var cShift = findCol(headers, ['shift']);
+        var cTim = findCol(headers, ['tim', 'team']);
+        var cNama = findCol(headers, ['nama', 'pasien']);
+        if (cNama === -1) cNama = 1;
+        var found = [];
+        for (var i = 1; i < rows.length; i++) {
+            var r = rows[i];
+            if (!r || r.length === 0) continue;
+            var match = true;
+            if (dateVal && cTgl > -1) {
+                var d = parseSheetDate(r[cTgl]);
+                var targetD = new Date(dateVal + 'T00:00:00');
+                if (!d || d.getTime() !== targetD.getTime()) match = false;
+            } else if (dateVal && cTgl === -1) {
+                match = false;
+            }
+            if (match && shifts.length > 0 && cShift > -1) {
+                var sh = parseShift(r[cShift]);
+                if (sh === 0 || !shifts.includes(String(sh))) match = false;
+            }
+            if (match && tims.length > 0 && cTim > -1) {
+                var tmStr = String(r[cTim] || '').trim();
+                var tmMatch = tmStr.match(/(\d)/);
+                var tm = tmMatch ? tmMatch[1] : tmStr;
+                if (!tims.includes(tm)) match = false;
+            }
+            if (match) { found.push(r); }
+        }
+        var displayHeaders = rows[0].slice(0, 8);
+        var displayRows = found.map(r => r.slice(0, 8));
+        lastSearchPasienData = { headers: displayHeaders, rows: displayRows };
+        if (displayRows.length === 0) {
+            var errHtml = '<div class="stat-loading">❌ Tidak ada pasien yang cocok dengan kriteria pencarian.<br><br><b>Diagnostik:</b><br>';
+            errHtml += 'Header Terbaca: ' + rows[0].join(' | ') + '<br>';
+            errHtml += 'Kolom Tanggal: ' + (cTgl > -1 ? 'Ditemukan (Index ' + cTgl + ')' : 'TIDAK DITEMUKAN') + '<br>';
+            errHtml += 'Kolom Shift: ' + (cShift > -1 ? 'Ditemukan (Index ' + cShift + ')' : 'TIDAK DITEMUKAN') + '<br>';
+            errHtml += 'Kolom Tim: ' + (cTim > -1 ? 'Ditemukan (Index ' + cTim + ')' : 'TIDAK DITEMUKAN') + '<br>';
+            errHtml += 'Total Baris: ' + (rows.length - 1);
+            errHtml += '</div>';
+            resultDiv.innerHTML = errHtml;
+            return;
+        }
+        var html = '<div class="btn-group-3" style="margin-bottom: 15px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">';
+        html += '<button class="btn btn-wa" onclick="shareSearchPasienWA()"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>';
+        html += '<button class="btn btn-pdf" onclick="printSearchPasien()"><i class="fa-solid fa-print"></i> Cetak PDF</button>';
+        html += '<button class="btn btn-word" onclick="exportSearchPasienWord()"><i class="fa-solid fa-file-word"></i> Export Word</button>';
+        html += '</div>';
+        html += '<div class="table-container"><table class="monitoring-table" style="min-width: 800px;"><thead><tr>';
+        displayHeaders.forEach(h => { html += '<th>' + escapeHtml(h || '') + '</th>'; });
+        html += '</tr></thead><tbody>';
+        displayRows.forEach(r => {
+            html += '<tr>';
+            for (var j = 0; j < displayHeaders.length; j++) { html += '<td style="padding:6px 4px;">' + escapeHtml(r[j] || '-') + '</td>'; }
+            html += '</tr>';
+        });
+        html += '</tbody></table></div>';
+        resultDiv.innerHTML = html;
+    } catch (e) {
+        resultDiv.innerHTML = '<div class="stat-loading">❌ Gagal memuat data: ' + escapeHtml(e.message) + '<br>Pastikan link CSV dapat diakses publik.</div>';
+    }
+}
+
+function shareSearchPasienWA() {
+    if (lastSearchPasienData.rows.length === 0) { alert('⚠️ Belum ada data untuk dibagikan!'); return; }
+    var msg = '*HASIL PENCARIAN PASIEN*\n' + DIVIDER + '\n';
+    if (document.getElementById('searchPasienDate').value) {
+        msg += 'Tanggal: ' + formatTanggalID(document.getElementById('searchPasienDate').value) + '\n';
+    }
+    var shifts = Array.from(document.querySelectorAll('#searchShiftGroup input:checked')).map(el => 'Shift ' + el.value).join(', ');
+    var tims = Array.from(document.querySelectorAll('#searchTimGroup input:checked')).map(el => 'Tim ' + el.value).join(', ');
+    if (shifts) msg += 'Shift: ' + shifts + '\n';
+    if (tims) msg += 'Tim: ' + tims + '\n';
+    msg += '\n' + DIVIDER + '\n';
+    lastSearchPasienData.rows.forEach(function(r, i) {
+        msg += (i+1) + '. ';
+        for (var j = 0; j < lastSearchPasienData.headers.length; j++) {
+            var h = lastSearchPasienData.headers[j] || ('Kolom ' + (j+1));
+            var v = r[j] || '-';
+            msg += h + ': ' + v + ' | ';
+        }
+        msg = msg.slice(0, -3) + '\n'; 
+    });
+    msg += '\n' + DIVIDER + '\nTotal: ' + lastSearchPasienData.rows.length + ' pasien';
+    var url = 'https://wa.me/?text=' + encodeURIComponent(msg);
+    window.open(url, '_blank');
+}
+
+function printSearchPasien() {
+    if (lastSearchPasienData.rows.length === 0) { alert('⚠️ Belum ada data untuk dicetak!'); return; }
+    var printWin = window.open('', '_blank');
+    var html = '<html><head><title>Cetak Hasil Pencarian</title>';
+    html += '<style>body{font-family:Arial, sans-serif; padding: 20px;} h1{text-align:center;} table{width:100%; border-collapse:collapse; margin-top:20px;} th, td{border:1px solid #555; padding:8px; text-align:center;} th{background:#0d9488; color:#fff;}</style>';
+    html += '</head><body>';
+    html += '<h1>Hasil Pencarian Pasien</h1>';
+    html += '<div style="text-align:center; margin-bottom:15px;">';
+    if (document.getElementById('searchPasienDate').value) html += '<b>Tanggal:</b> ' + formatTanggalID(document.getElementById('searchPasienDate').value) + '<br>';
+    var shifts = Array.from(document.querySelectorAll('#searchShiftGroup input:checked')).map(el => 'Shift ' + el.value).join(', ');
+    var tims = Array.from(document.querySelectorAll('#searchTimGroup input:checked')).map(el => 'Tim ' + el.value).join(', ');
+    if (shifts) html += '<b>Shift:</b> ' + shifts + ' | ';
+    if (tims) html += '<b>Tim:</b> ' + tims;
+    html += '</div>';
+    html += '<table><thead><tr>';
+    lastSearchPasienData.headers.forEach(h => { html += '<th>' + escapeHtml(h || '') + '</th>'; });
+    html += '</tr></thead><tbody>';
+    lastSearchPasienData.rows.forEach(r => {
+        html += '<tr>';
+        for (var j = 0; j < lastSearchPasienData.headers.length; j++) { html += '<td>' + escapeHtml(r[j] || '-') + '</td>'; }
+        html += '</tr>';
+    });
+    html += '</tbody></table>';
+    html += '<script>window.onload = function() { window.print(); }<\/script>';
+    html += '</body></html>';
+    printWin.document.write(html);
+    printWin.document.close();
+}
+
+function exportSearchPasienWord() {
+    if (lastSearchPasienData.rows.length === 0) { alert('⚠️ Belum ada data untuk diekspor!'); return; }
+    var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Hasil Pencarian Pasien</title>';
+    html += '<style>';
+    html += '@page Section1 { size: 8.5in 11in; margin: 0.5in 0.5in 0.5in 0.5in; }';
+    html += 'div.Section1 { page: Section1; }';
+    html += 'body { font-family: Arial, sans-serif; }';
+    html += 'table { width: 100%; border-collapse: collapse; margin-top: 15px; }';
+    html += 'th, td { border: 1px solid #555; padding: 6px; text-align: center; }';
+    html += 'th { background: #e2e8f0; font-weight: bold; }';
+    html += '</style></head><body>';
+    html += '<div class="Section1">';
+    html += '<h1 style="text-align: center;">Hasil Pencarian Pasien</h1>';
+    html += '<div style="text-align: center; margin-bottom: 10px;">';
+    if (document.getElementById('searchPasienDate').value) html += '<b>Tanggal:</b> ' + formatTanggalID(document.getElementById('searchPasienDate').value) + '<br>';
+    var shifts = Array.from(document.querySelectorAll('#searchShiftGroup input:checked')).map(el => 'Shift ' + el.value).join(', ');
+    var tims = Array.from(document.querySelectorAll('#searchTimGroup input:checked')).map(el => 'Tim ' + el.value).join(', ');
+    if (shifts) html += '<b>Shift:</b> ' + shifts + ' | ';
+    if (tims) html += '<b>Tim:</b> ' + tims;
+    html += '</div>';
+    html += '<table><thead><tr>';
+    lastSearchPasienData.headers.forEach(h => { html += '<th>' + escapeHtml(h || '') + '</th>'; });
+    html += '</tr></thead><tbody>';
+    lastSearchPasienData.rows.forEach(r => {
+        html += '<tr>';
+        for (var j = 0; j < lastSearchPasienData.headers.length; j++) { html += '<td>' + escapeHtml(r[j] || '-') + '</td>'; }
+        html += '</tr>';
+    });
+    html += '</tbody></table>';
+    html += '</div></body></html>';
+    var blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'Hasil_Pencarian_Pasien.doc';
+    link.click();
+}
+
 (function preloadTTD() {
     var img = new Image();
     img.crossOrigin = "anonymous";
@@ -1767,10 +2086,7 @@ function renderSpecialLinks() {
             ctx.drawImage(img, 0, 0);
             var dataURL = canvas.toDataURL("image/png");
             window._ttdBase64 = dataURL;
-            // Update semua img yang pakai tanda.png
-            document.querySelectorAll('img[src="tanda.png"], img[src*="tanda.png"]').forEach(function(el) {
-                el.src = dataURL;
-            });
+            document.querySelectorAll('img[src="tanda.png"], img[src*="tanda.png"]').forEach(function(el) { el.src = dataURL; });
         } catch(e) { console.warn("Gagal konversi TTD ke base64:", e); }
     };
     img.onerror = function() { console.warn("Gagal load TTD"); };
@@ -1782,9 +2098,7 @@ function renderSpecialLinks() {
     var t30 = new Date(); t30.setDate(t30.getDate() - 30); document.getElementById('ft_start_date').valueAsDate = t30;
     document.getElementById('ft_end_date').valueAsDate = new Date();
     tambahAnggota(false); tambahPerawat();
-    for (var i = 0; i < 15; i++) {
-        addMonitorRow(false);
-    }
+    for (var i = 0; i < 5; i++) { addMonitorRow(false); }
     applyRoleRules(); populatePatientDatalist(); loadSpecialLinks();
 })();
 </script>
