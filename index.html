@@ -523,7 +523,8 @@
                     <h2>MUTU</h2>
                 </div>
                 <p style="color: var(--text-muted); text-align: center; margin-top: 15px; line-height: 1.6; font-size: 0.85rem;">
-                    Analisis data dari sheet <b>REKAP_HARIAN</b> per rentang tanggal.<br>Menampilkan jumlah murni (tanpa persentase) untuk Kt/V, Akses Vaskular, Jenis Kelamin, dan Transfusi per shift.
+                    Analisis data dari sheet <b>REKAP_HARIAN</b> per rentang tanggal.<br>Menampilkan jumlah murni (tanpa persentase) untuk Kt/V, Akses Vaskular, Jenis Kelamin, Transfusi, dan <b>Pasien Anak / Dewasa</b> per shift.<br>
+                    <span style="font-size:0.78rem; color:#7e22ce;"><i class="fa-solid fa-circle-info"></i> <b>Anak</b> = nama pasien berawalan <b>"AN."</b> &nbsp;|&nbsp; <b>Dewasa</b> = tanpa awalan "AN."</span>
                 </p>
                 <div class="grid-2" style="margin-top: 15px;">
                     <div><label>Tanggal Awal</label><input type="date" id="ft_start_date"></div>
@@ -1530,7 +1531,7 @@ async function searchFastTrack() {
         var url = MONITORING_API_URL + '?action=getMutu&startDate=' + encodeURIComponent(startStr) + '&endDate=' + encodeURIComponent(endStr) + '&t=' + Date.now();
         var res = await fetch(url, { method: 'GET', cache: 'no-store' }); var j = await res.json();
         if (j.status !== 'success') throw new Error(j.message || 'API mengembalikan status error');
-        analitikData = buildAnalitikFromAPI(j.data, startStr, endStr); renderAnalitik(analitikData); document.getElementById('analitikActions').style.display = 'grid'; return;
+        analitikData = await buildAnalitikFromAPI(j.data, startStr, endStr); renderAnalitik(analitikData); document.getElementById('analitikActions').style.display = 'grid'; return;
     } catch (e1) { errAPI = e1; }
     try {
         var loaded = await fetchSheetCSV(REKAP_SHEET_ID, REKAP_GID); var rows = parseCSV(loaded.text);
@@ -1539,16 +1540,58 @@ async function searchFastTrack() {
     } catch (e2) { resultDiv.innerHTML = '<div class="stat-loading">❌ Gagal memuat data.<br><br><b>1) Apps Script API:</b> ' + escapeHtml(errAPI ? errAPI.message : '-') + '<br><b>2) CSV langsung:</b> ' + escapeHtml(e2.message) + '<br><br>Pastikan <b>Code.gs baru sudah di-deploy ulang</b> (Deploy → Manage deployments → Edit → Version: New version) dan akses "Anyone".</div>'; }
 }
 
-function buildAnalitikFromAPI(d, startStr, endStr) {
+async function buildAnalitikFromAPI(d, startStr, endStr) {
     var S = d.shift || {};
-    [1, 2, 3, 0].forEach(function (n) { if (!S[n]) S[n] = { pasien: 0, laki: 0, perempuan: 0, transfusi: 0, akses: {} }; AKSES_KEYS.forEach(function (k) { if (!S[n].akses) S[n].akses = {}; if (S[n].akses[k] === undefined) S[n].akses[k] = 0; }); });
+    [1, 2, 3, 0].forEach(function (n) { 
+        if (!S[n]) S[n] = { pasien: 0, laki: 0, perempuan: 0, transfusi: 0, akses: {}, anak: 0, dewasa: 0 }; 
+        AKSES_KEYS.forEach(function (k) { if (!S[n].akses) S[n].akses = {}; if (S[n].akses[k] === undefined) S[n].akses[k] = 0; }); 
+        if (S[n].anak === undefined) S[n].anak = 0;
+        if (S[n].dewasa === undefined) S[n].dewasa = 0;
+    });
     var ktv = d.ktv || { hi: 0, lo: 0, valid: 0 }; var total = d.total || 0; var diag = d.diag || {};
+
+    // === FALLBACK: Jika API tidak menyediakan data Anak/Dewasa, ambil raw monitoring & hitung dari nama ===
+    var adaAnakDewasa = false;
+    [1, 2, 3, 0].forEach(function (n) { if (S[n].anak > 0 || S[n].dewasa > 0) adaAnakDewasa = true; });
+    var anakDewasaSource = 'API getMutu';
+    if (!adaAnakDewasa && total > 0) {
+        try {
+            var rawUrl = MONITORING_API_URL + '?action=getRawMonitoring&t=' + Date.now();
+            var rawRes = await fetch(rawUrl, { cache: 'no-store' });
+            var rawJ = await rawRes.json();
+            if (rawJ.status === 'success' && rawJ.data && rawJ.data.length) {
+                var rawRows = rawJ.data;
+                var rawHeaderIdx = detectHeaderRow(rawRows);
+                var rawHeaders = rawRows[rawHeaderIdx] || [];
+                var rcTgl = findCol(rawHeaders, ['tanggal', 'tgl', 'date', 'timestamp']);
+                var rcNama = findCol(rawHeaders, ['nama', 'pasien']);
+                var rcShift = findCol(rawHeaders, ['shift']);
+                var dStart = new Date(startStr + 'T00:00:00');
+                var dEnd = new Date(endStr + 'T23:59:59');
+                for (var i = rawHeaderIdx + 1; i < rawRows.length; i++) {
+                    var rr = rawRows[i]; if (!rr || !rr.length) continue;
+                    var nm = rcNama >= 0 ? String(rr[rcNama] || '').trim() : '';
+                    if (!nm) continue;
+                    var dt = rcTgl >= 0 ? parseSheetDate(rr[rcTgl]) : null;
+                    if (rcTgl >= 0 && (!dt || dt < dStart || dt > dEnd)) continue;
+                    var sh2 = rcShift >= 0 ? parseShift(rr[rcShift]) : 0;
+                    var nmUpper = nm.toUpperCase();
+                    if (nmUpper.indexOf('AN.') === 0) { S[sh2].anak++; } else { S[sh2].dewasa++; }
+                }
+                anakDewasaSource = 'Raw Monitoring (dihitung di client)';
+            }
+        } catch (eRaw) { anakDewasaSource = 'Gagal fetch raw: ' + eRaw.message; }
+    }
+
     var text = susunTeksMutu({ S: S, total: total, ktv: ktv, startStr: startStr, endStr: endStr });
     var dateRangeText = diag.dateRange ? (diag.dateRange[0] + ' s/d ' + diag.dateRange[1]) : 'tidak ada tanggal yang terbaca';
+    var totAnak = 0, totDewasa = 0; [1, 2, 3, 0].forEach(function (n) { totAnak += (S[n] ? S[n].anak : 0); totDewasa += (S[n] ? S[n].dewasa : 0); });
     var diagText = 'Sumber data  : Apps Script API (action=getMutu)\nHeader sheet : ' + (diag.headerDetected || '-') + '\nTotal baris data : ' + (diag.totalRows || 0) + '\n';
     if (diag.cols) { var ci = function (i) { return i >= 0 ? 'kolom ' + (i + 1) : 'TIDAK DITEMUKAN'; }; diagText += 'Tanggal=' + ci(diag.cols.tanggal) + ' | Shift=' + ci(diag.cols.shift) + ' | Nama=' + ci(diag.cols.nama) + '\nJK=' + ci(diag.cols.jk) + ' | Akses=' + ci(diag.cols.akses) + ' | Kt/V=' + ci(diag.cols.ktv) + ' | Transfusi=' + ci(diag.cols.transfusi) + '\n'; }
+    diagText += 'Sumber Anak/Dewasa : ' + anakDewasaSource + '\n';
+    diagText += 'Total Anak (awalan AN.) : ' + totAnak + ' | Total Dewasa : ' + totDewasa + '\n';
     diagText += 'Rentang tanggal di data : ' + dateRangeText + '\nBaris di luar rentang pilihan : ' + (diag.rowsOutsideRange || 0) + '\nBaris sesuai rentang : ' + total;
-    return { total: total, unique: 0, ktvHi: ktv.hi, ktvLo: ktv.lo, ktvValid: ktv.valid, transfusiTotal: (S[1].transfusi + S[2].transfusi + S[3].transfusi + S[0].transfusi), filteredCount: total, dateRangeText: dateRangeText, text: text, diag: diagText };
+    return { total: total, unique: 0, ktvHi: ktv.hi, ktvLo: ktv.lo, ktvValid: ktv.valid, transfusiTotal: (S[1].transfusi + S[2].transfusi + S[3].transfusi + S[0].transfusi), anakTotal: totAnak, dewasaTotal: totDewasa, filteredCount: total, dateRangeText: dateRangeText, text: text, diag: diagText };
 }
 
 function detectHeaderRow(rows) {
@@ -1567,7 +1610,7 @@ function analyzeRowsCSV(rows, startStr, endStr, sourceLabel) {
     var cTgl = findCol(headers, ['tanggal', 'timestamp', 'tgl', 'date']); var cNama = findCol(headers, ['nama', 'pasien']); var cShift = findCol(headers, ['shift']);
     var cJK = findCol(headers, ['jenis kelamin', 'kelamin', 'jk', 'gender', 'sex']); var cAkses = findCol(headers, ['akses', 'vaskular']); var cKtV = findCol(headers, ['kt/v', 'ktv', 'kt']); var cTrans = findCol(headers, ['transfusi']);
     var start = new Date(startStr + 'T00:00:00'); var end = new Date(endStr + 'T23:59:59');
-    var S = {}; [1, 2, 3, 0].forEach(function (n) { S[n] = { pasien: 0, laki: 0, perempuan: 0, transfusi: 0, akses: {} }; AKSES_KEYS.forEach(function (k) { S[n].akses[k] = 0; }); });
+    var S = {}; [1, 2, 3, 0].forEach(function (n) { S[n] = { pasien: 0, laki: 0, perempuan: 0, transfusi: 0, akses: {}, anak: 0, dewasa: 0 }; AKSES_KEYS.forEach(function (k) { S[n].akses[k] = 0; }); });
     var ktv = { hi: 0, lo: 0, valid: 0 }; var uniqueNames = {}, total = 0, minD = null, maxD = null, unparsed = 0, dataRows = 0;
     for (var i = headerIdx + 1; i < rows.length; i++) {
         var r = rows[i]; if (!r || !r.length) continue; var nama = cNama >= 0 ? String(r[cNama] || '').trim() : ''; if (!nama) continue; dataRows++;
@@ -1577,21 +1620,38 @@ function analyzeRowsCSV(rows, startStr, endStr, sourceLabel) {
         var jk = cJK >= 0 ? normJK(r[cJK]) : ''; if (jk === 'L') b.laki++; else if (jk === 'P') b.perempuan++;
         if (cTrans >= 0 && isTransfusi(r[cTrans])) b.transfusi++; var ak = cAkses >= 0 ? normAkses(r[cAkses]) : ''; if (ak) b.akses[ak]++;
         if (cKtV >= 0) { var kv = parseFloat(String(r[cKtV] || '').replace(',', '.').replace(/[^0-9.]/g, '')); if (!isNaN(kv) && kv > 0) { ktv.valid++; if (kv >= 1.4) ktv.hi++; else ktv.lo++; } }
+        // === KLASIFIKASI ANAK / DEWASA berdasarkan awalan "AN." pada nama ===
+        var namaUpper = nama.toUpperCase();
+        if (namaUpper.indexOf('AN.') === 0) { b.anak++; } else { b.dewasa++; }
     }
     var text = susunTeksMutu({ S: S, total: total, ktv: ktv, startStr: startStr, endStr: endStr });
     var dateRangeText = minD ? (getLocalISODate(minD) + ' s/d ' + getLocalISODate(maxD)) : 'tidak ada tanggal yang terbaca';
     var ci = function (i) { return i >= 0 ? 'kolom ' + (i + 1) + ' ("' + String(headers[i] || '').trim() + '")' : 'TIDAK DITEMUKAN'; };
-    var diagText = 'Sumber data : CSV langsung (' + sourceLabel + ')\nHeader di baris ke-' + (headerIdx + 1) + ' : ' + headers.join(' | ') + '\nBaris data berisi nama : ' + dataRows + ' | Tanggal gagal dibaca : ' + unparsed + '\nTanggal=' + ci(cTgl) + ' | Shift=' + ci(cShift) + ' | Nama=' + ci(cNama) + ' | JK=' + ci(cJK) + '\nAkses=' + ci(cAkses) + ' | Kt/V=' + ci(cKtV) + ' | Transfusi=' + ci(cTrans) + '\nRentang tanggal di data : ' + dateRangeText + '\nBaris sesuai rentang : ' + total;
-    return { total: total, unique: 0, ktvHi: ktv.hi, ktvLo: ktv.lo, ktvValid: ktv.valid, transfusiTotal: (S[1].transfusi + S[2].transfusi + S[3].transfusi + S[0].transfusi), filteredCount: total, dateRangeText: dateRangeText, text: text, diag: diagText };
+    var totAnak = 0, totDewasa = 0; [1, 2, 3, 0].forEach(function (n) { totAnak += S[n].anak; totDewasa += S[n].dewasa; });
+    var diagText = 'Sumber data : CSV langsung (' + sourceLabel + ')\nHeader di baris ke-' + (headerIdx + 1) + ' : ' + headers.join(' | ') + '\nBaris data berisi nama : ' + dataRows + ' | Tanggal gagal dibaca : ' + unparsed + '\nTanggal=' + ci(cTgl) + ' | Shift=' + ci(cShift) + ' | Nama=' + ci(cNama) + ' | JK=' + ci(cJK) + '\nAkses=' + ci(cAkses) + ' | Kt/V=' + ci(cKtV) + ' | Transfusi=' + ci(cTrans) + '\nSumber Anak/Dewasa : CSV (dihitung dari kolom Nama)\nTotal Anak (awalan AN.) : ' + totAnak + ' | Total Dewasa : ' + totDewasa + '\nRentang tanggal di data : ' + dateRangeText + '\nBaris sesuai rentang : ' + total;
+    return { total: total, unique: 0, ktvHi: ktv.hi, ktvLo: ktv.lo, ktvValid: ktv.valid, transfusiTotal: (S[1].transfusi + S[2].transfusi + S[3].transfusi + S[0].transfusi), anakTotal: totAnak, dewasaTotal: totDewasa, filteredCount: total, dateRangeText: dateRangeText, text: text, diag: diagText };
 }
 
 function susunTeksMutu(agg) {
-    var S = agg.S, total = agg.total, ktv = agg.ktv; var totTrans = 0; [1, 2, 3, 0].forEach(function (n) { totTrans += (S[n] ? S[n].transfusi : 0); }); var MAX_BED_PER_SHIFT = 29;
+    var S = agg.S, total = agg.total, ktv = agg.ktv; var totTrans = 0, totAnak = 0, totDewasa = 0; 
+    [1, 2, 3, 0].forEach(function (n) { 
+        if (!S[n]) S[n] = { pasien: 0, laki: 0, perempuan: 0, transfusi: 0, akses: {}, anak: 0, dewasa: 0 };
+        if (S[n].anak === undefined) S[n].anak = 0;
+        if (S[n].dewasa === undefined) S[n].dewasa = 0;
+        totTrans += (S[n] ? S[n].transfusi : 0); 
+        totAnak += (S[n] ? S[n].anak : 0); 
+        totDewasa += (S[n] ? S[n].dewasa : 0); 
+    }); var MAX_BED_PER_SHIFT = 29;
     var text = '*LAPORAN MUTU HEMODIALISIS*\n' + DIVIDER + '\nPeriode : ' + formatTanggalID(agg.startStr) + ' s/d ' + formatTanggalID(agg.endStr) + '\nTotal   : ' + total + ' pasien-tindakan\n';
     text += '\n' + DIVIDER + '\n*JUMLAH PASIEN & TINDAKAN HD PER SHIFT*\n';
     [1, 2, 3].forEach(function (n) { text += '• Shift ' + n + ' : ' + S[n].pasien + ' pasien — Tindakan HD: ' + S[n].pasien + '\n'; });
     if (S[0] && S[0].pasien > 0) text += '• Tanpa data shift : ' + S[0].pasien + ' pasien\n';
     text += '• TOTAL : ' + total + ' pasien\n';
+    text += '\n' + DIVIDER + '\n*PASIEN ANAK & DEWASA*\n';
+    text += 'Kriteria: Anak = nama berawalan "AN." | Dewasa = tanpa awalan "AN."\n\n';
+    [1, 2, 3].forEach(function (n) { var b = S[n]; text += '*Shift ' + n + ' (Total ' + b.pasien + ' pasien):*\n  • Anak : ' + b.anak + '\n  • Dewasa : ' + b.dewasa + '\n'; });
+    if (S[0] && S[0].pasien > 0) text += '*Tanpa data shift :*\n  • Anak : ' + S[0].anak + '\n  • Dewasa : ' + S[0].dewasa + '\n';
+    text += '\n• TOTAL Anak : ' + totAnak + ' pasien\n• TOTAL Dewasa : ' + totDewasa + ' pasien\n';
     text += '\n' + DIVIDER + '\n*AKSES VASKULAR PER SHIFT*\n';
     [1, 2, 3].forEach(function (n) { var b = S[n]; text += '*Shift ' + n + ' (Total ' + b.pasien + ' pasien):*\n'; AKSES_KEYS.forEach(function (k) { if (k === 'Lainnya' && !b.akses[k]) return; text += '  • ' + k + ' : ' + b.akses[k] + '\n'; }); });
     text += '\n' + DIVIDER + '\n*KUALITAS DIALISIS (Kt/V)*\n• Kt/V ≥ 1,4 : ' + ktv.hi + ' orang\n• Kt/V < 1,4 : ' + ktv.lo + ' orang\n• Terdata Kt/V : ' + ktv.valid + ' dari ' + total + ' pasien-tindakan\n';
@@ -1609,7 +1669,14 @@ function susunTeksMutu(agg) {
 function renderAnalitik(d) {
     var el = document.getElementById('fastTrackResult'); var html = '';
     if (d.filteredCount === 0) { html += '<div class="warn-box">⚠️ <b>0 baris cocok dengan rentang tanggal yang dipilih.</b><br>Rentang tanggal yang terdeteksi di sheet: <b>' + escapeHtml(d.dateRangeText) + '</b>.<br>Sesuaikan Tanggal Awal/Akhir, atau buka <b>Diagnostik Data</b> di bawah.</div>'; }
-    html += '<div class="stat-grid"><div class="stat-card"><div class="stat-value">' + d.total + '</div><div class="stat-label">Total Pasien &amp; Tindakan HD</div></div><div class="stat-card"><div class="stat-value">' + d.ktvHi + '</div><div class="stat-label">Kt/V ≥ 1,4 (Orang)</div></div><div class="stat-card"><div class="stat-value">' + d.ktvLo + '</div><div class="stat-label">Kt/V &lt; 1,4 (Orang)</div></div><div class="stat-card"><div class="stat-value">' + d.transfusiTotal + '</div><div class="stat-label">Transfusi Darah (Pasien)</div></div></div><div class="analitik-detail"><pre class="mutu-text"></pre></div><details class="diag-box"><summary>🔍 Diagnostik Data (klik untuk detail pembacaan sheet)</summary><pre class="diag-text"></pre></details>';
+    html += '<div class="stat-grid">';
+    html += '<div class="stat-card"><div class="stat-value">' + d.total + '</div><div class="stat-label">Total Pasien &amp; Tindakan HD</div></div>';
+    html += '<div class="stat-card" style="background: linear-gradient(135deg, #f59e0b 0%, #f97316 50%, #ea580c 100%);"><div class="stat-value">' + (d.anakTotal || 0) + '</div><div class="stat-label">Pasien Anak (awalan AN.)</div></div>';
+    html += '<div class="stat-card" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 50%, #4338ca 100%);"><div class="stat-value">' + (d.dewasaTotal || 0) + '</div><div class="stat-label">Pasien Dewasa</div></div>';
+    html += '<div class="stat-card"><div class="stat-value">' + d.ktvHi + '</div><div class="stat-label">Kt/V ≥ 1,4 (Orang)</div></div>';
+    html += '<div class="stat-card"><div class="stat-value">' + d.ktvLo + '</div><div class="stat-label">Kt/V &lt; 1,4 (Orang)</div></div>';
+    html += '<div class="stat-card"><div class="stat-value">' + d.transfusiTotal + '</div><div class="stat-label">Transfusi Darah (Pasien)</div></div>';
+    html += '</div><div class="analitik-detail"><pre class="mutu-text"></pre></div><details class="diag-box"><summary>🔍 Diagnostik Data (klik untuk detail pembacaan sheet)</summary><pre class="diag-text"></pre></details>';
     el.innerHTML = html; el.querySelector('pre.mutu-text').textContent = d.text; el.querySelector('pre.diag-text').textContent = d.diag;
 }
 function shareAnalitikWA() { if (!analitikData) { alert('⚠️ Silakan analisis data terlebih dahulu!'); return; } var pengirim = document.getElementById('pengirim2').value.trim(); if (!pengirim) { alert('⚠️ Nama pengirim wajib diisi!'); return; } var msg = analitikData.text + '\n' + DIVIDER + '\n*PENGIRIM*\nNama: ' + pengirim + '\n' + DIVIDER; window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank'); }
